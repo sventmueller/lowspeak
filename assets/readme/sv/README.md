@@ -429,7 +429,7 @@ Bygge, testning, kodens uppbyggnad och de regler den följer beskrivs i [docs/de
 | [objc2](https://github.com/madsmtm/objc2) och dess ramverkscrates | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation och andra systemramverk | MIT; Zlib, Apache-2.0 eller MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | mikrofoninspelning via CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | omsampling till 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) med rustls | 3.6 | modellhämtningar | MIT eller Apache-2.0; rustls och aws-lc-rs under ISC och Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) med rustls | 3.5 | modellhämtningar | MIT eller Apache-2.0; rustls och ring under ISC och Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | kontrollsummor för modellhämtningarna | MIT eller Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | API-nycklar i nyckelringen | MIT eller Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, fel, Parakeets vokabulär | MIT eller Apache-2.0; Apache-2.0 |

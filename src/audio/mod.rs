@@ -1,6 +1,9 @@
 pub mod aac;
+pub mod cue;
+mod input_volume;
 mod mp4;
 pub mod preprocess;
+mod profile;
 pub mod recorder;
 pub mod vad;
 pub mod wav;

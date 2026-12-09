@@ -44,6 +44,8 @@ pub enum Status {
 pub enum Timer {
     SecondTap(u64),
     SilentMic(u64),
+    /// The second look at a microphone that was still connecting at the first.
+    SilentMicAgain(u64),
     /// A recording and one of its two time limits.
     Limit(u64, Duration),
 }
@@ -356,6 +358,14 @@ impl State {
                 self.command(command);
             }
             Timer::SilentMic(id) => {
+                // A Bluetooth headset may still connect, delivering zeros that are not a silent microphone.
+                if self.recording.is_current(id) && !self.recording.is_live() {
+                    self.schedule(Timer::SilentMicAgain(id), SILENT_MIC_CHECK);
+                } else if self.recording.is_current(id) {
+                    self.push(Effect::MeasureLevel(id));
+                }
+            }
+            Timer::SilentMicAgain(id) => {
                 if self.recording.is_current(id) {
                     self.push(Effect::MeasureLevel(id));
                 }
@@ -1204,6 +1214,7 @@ mod tests {
         let start = Instant::now();
         state.key(Key::FnDown { shift: false }, start);
         effects(&mut state);
+        state.microphone_live(1);
         state.timer(Timer::SilentMic(1));
         assert_eq!(effects(&mut state), [Effect::MeasureLevel(1)]);
         state.level_measured(1, Some(0.2));
@@ -1221,6 +1232,25 @@ mod tests {
         state.timer(Timer::SilentMic(1));
         state.level_measured(1, None);
         assert!(notifications(&effects(&mut state)).is_empty());
+    }
+
+    #[test]
+    fn a_microphone_still_connecting_gets_a_second_look_before_the_warning() {
+        let mut state = local();
+        state.key(Key::FnDown { shift: false }, Instant::now());
+        effects(&mut state);
+        state.timer(Timer::SilentMic(1));
+        assert_eq!(
+            effects(&mut state),
+            [Effect::Schedule(Timer::SilentMicAgain(1), SILENT_MIC_CHECK)]
+        );
+        state.timer(Timer::SilentMicAgain(1));
+        assert_eq!(effects(&mut state), [Effect::MeasureLevel(1)]);
+        state.level_measured(1, Some(0.0));
+        assert_eq!(
+            notifications(&effects(&mut state)),
+            [(texts().microphone_silent, texts().microphone_silent_info)]
+        );
     }
 
     #[test]

@@ -1,6 +1,10 @@
 //! Persisted user choices in the `com.lowspeak.app` defaults domain.
 
+use std::collections::BTreeMap;
+
 use objc2_foundation::{NSString, NSUserDefaults};
+use serde::Serialize;
+use serde::de::DeserializeOwned;
 
 use crate::models::{Language, LocalModel, OnlineModel, PostProcessingMode, TranscriptionMode};
 
@@ -13,6 +17,7 @@ const POST_PROCESSING: &str = "postProcessingMode";
 const START_SOUND: &str = "startSound";
 const MICROPHONE_ID: &str = "microphoneID";
 const MICROPHONE_NAME: &str = "microphoneName";
+const DEVICE_PROFILES: &str = "deviceProfiles";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -121,6 +126,38 @@ pub fn set_chosen_microphone_in(defaults: &NSUserDefaults, microphone: Option<&C
     }
 }
 
+/// What Lowspeak learned about one microphone, by CoreAudio device UID.
+pub fn device_profile<T: DeserializeOwned>(uid: &str) -> Option<T> {
+    device_profile_in(&NSUserDefaults::standardUserDefaults(), uid)
+}
+
+pub fn set_device_profile<T: Serialize>(uid: &str, profile: &T) {
+    set_device_profile_in(&NSUserDefaults::standardUserDefaults(), uid, profile);
+}
+
+fn device_profiles(defaults: &NSUserDefaults) -> BTreeMap<String, serde_json::Value> {
+    string(defaults, DEVICE_PROFILES)
+        .and_then(|json| serde_json::from_str(&json).ok())
+        .unwrap_or_default()
+}
+
+pub fn device_profile_in<T: DeserializeOwned>(defaults: &NSUserDefaults, uid: &str) -> Option<T> {
+    device_profiles(defaults)
+        .remove(uid)
+        .and_then(|profile| serde_json::from_value(profile).ok())
+}
+
+pub fn set_device_profile_in<T: Serialize>(defaults: &NSUserDefaults, uid: &str, profile: &T) {
+    let Ok(profile) = serde_json::to_value(profile) else {
+        return;
+    };
+    let mut profiles = device_profiles(defaults);
+    profiles.insert(uid.to_owned(), profile);
+    if let Ok(json) = serde_json::to_string(&profiles) {
+        set_string(defaults, DEVICE_PROFILES, &json);
+    }
+}
+
 /// A defaults domain of its own, removed again on drop, so tests leave the app's settings alone.
 #[cfg(test)]
 pub(crate) struct TestDefaults {
@@ -224,5 +261,17 @@ mod tests {
         assert_eq!(chosen_microphone_in(&test.defaults), Some(airpods));
         set_chosen_microphone_in(&test.defaults, None);
         assert_eq!(chosen_microphone_in(&test.defaults), None);
+    }
+
+    #[test]
+    fn device_profiles_are_kept_per_microphone() {
+        let test = TestDefaults::new("settings-device-profiles");
+        assert_eq!(device_profile_in::<f32>(&test.defaults, "airpods"), None);
+        set_device_profile_in(&test.defaults, "airpods", &0.5f32);
+        set_device_profile_in(&test.defaults, "display", &0.875f32);
+        set_device_profile_in(&test.defaults, "airpods", &0.4f32);
+        assert_eq!(device_profile_in(&test.defaults, "airpods"), Some(0.4f32));
+        assert_eq!(device_profile_in(&test.defaults, "display"), Some(0.875f32));
+        assert_eq!(device_profile_in::<String>(&test.defaults, "display"), None);
     }
 }

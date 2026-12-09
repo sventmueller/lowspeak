@@ -429,7 +429,7 @@ Rakentaminen, testaus, koodin rakenne ja sen noudattamat säännöt on kuvattu t
 | [objc2](https://github.com/madsmtm/objc2) ja sen kehyspaketit | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation ja muut järjestelmäkehykset | MIT; Zlib, Apache-2.0 tai MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | mikrofonin äänitys CoreAudion kautta | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | uudelleennäytteistys 16 kHz:iin | MIT |
-| [ureq](https://github.com/algesten/ureq) ja rustls | 3.6 | mallien lataukset | MIT tai Apache-2.0; rustls ja aws-lc-rs lisensseillä ISC ja Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) ja rustls | 3.5 | mallien lataukset | MIT tai Apache-2.0; rustls ja ring lisensseillä ISC ja Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | mallien latausten tarkistussummat | MIT tai Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | API-avaimet avainnipussa | MIT tai Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, virheet, Parakeetin token-sanasto | MIT tai Apache-2.0; Apache-2.0 |

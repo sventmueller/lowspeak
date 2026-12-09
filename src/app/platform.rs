@@ -16,6 +16,7 @@ use super::capture::Capture;
 use super::policy::MAX_HANDS_FREE_RECORDING;
 use super::state::Transcription;
 use super::{dialogs, feedback, notify};
+use crate::audio::cue;
 use crate::audio::recorder::{self, Microphone, OnLive, StartError};
 use crate::config::settings::{self, ChosenMicrophone, Settings};
 use crate::config::{api_keys, login_item, vocabulary};
@@ -148,7 +149,9 @@ impl Platform for Mac {
     }
 
     fn play_start_sound(&self) {
-        if let Some(sound) = &self.start_sound {
+        if !cue::play()
+            && let Some(sound) = &self.start_sound
+        {
             sound.stop();
             sound.play();
         }

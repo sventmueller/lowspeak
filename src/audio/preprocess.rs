@@ -81,6 +81,31 @@ pub fn normalize(samples: &[f32], target_rms: f32, max_gain: f32) -> Vec<f32> {
         .collect()
 }
 
+/// Above this the soft limiter bends peaks towards full scale.
+const LIMIT_KNEE: f32 = 0.9;
+
+/// The recording with peaks beyond full scale bent below it, which integer encodings would cut off
+/// hard; `None` if it stays within full scale.
+pub fn soft_limited(samples: &[f32]) -> Option<Vec<f32>> {
+    if samples.iter().all(|sample| sample.abs() <= 1.0) {
+        return None;
+    }
+    let room = 1.0 - LIMIT_KNEE;
+    Some(
+        samples
+            .iter()
+            .map(|&sample| {
+                let level = sample.abs();
+                if level <= LIMIT_KNEE {
+                    sample
+                } else {
+                    (LIMIT_KNEE + room * ((level - LIMIT_KNEE) / room).tanh()).copysign(sample)
+                }
+            })
+            .collect(),
+    )
+}
+
 /// Resamples mono audio from `from_rate` to [`SAMPLE_RATE`].
 pub fn resample(samples: &[f32], from_rate: u32) -> Result<Vec<f32>> {
     if from_rate == SAMPLE_RATE || samples.is_empty() {
@@ -178,5 +203,15 @@ mod tests {
         let level = rms(&out[1_000..15_000]);
         assert!((level - FRAC_1_SQRT_2).abs() < 0.02, "rms {level}");
         assert_eq!(resample(&tone, SAMPLE_RATE).unwrap(), tone);
+    }
+
+    #[test]
+    fn soft_limiting_bends_only_peaks_beyond_full_scale() {
+        assert_eq!(soft_limited(&[0.5, -1.0, 0.99]), None);
+        let limited = soft_limited(&[0.5, -0.95, 4.19, -1.4]).unwrap();
+        assert_eq!(limited[0], 0.5);
+        assert!(limited[1] < -0.9 && limited[1] > -0.95);
+        assert!(limited[2] > 0.99 && limited[2] <= 1.0);
+        assert!(limited[3] < -0.99 && limited[3] >= -1.0);
     }
 }

@@ -429,7 +429,7 @@ A fordítás, a tesztelés, a kód felépítése és az általa követett szabá
 | [objc2](https://github.com/madsmtm/objc2) és a keretrendszer-crate-jei | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation és más rendszer-keretrendszerek | MIT; Zlib, Apache-2.0 vagy MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | mikrofonfelvétel a CoreAudión keresztül | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | újramintavételezés 16 kHz-re | MIT |
-| [ureq](https://github.com/algesten/ureq) rustls-szel | 3.6 | modellek letöltése | MIT vagy Apache-2.0; a rustls és a aws-lc-rs ISC és Apache-2.0 licenc alatt |
+| [ureq](https://github.com/algesten/ureq) rustls-szel | 3.5 | modellek letöltése | MIT vagy Apache-2.0; a rustls és a ring ISC és Apache-2.0 licenc alatt |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | a letöltött modellek ellenőrzőösszegei | MIT vagy Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | API-kulcsok a kulcskarikán | MIT vagy Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, hibák, a Parakeet szókészlete | MIT vagy Apache-2.0; Apache-2.0 |

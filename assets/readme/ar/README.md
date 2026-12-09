@@ -429,7 +429,7 @@ make deploy
 | [objc2](https://github.com/madsmtm/objc2) وحزم أطر العمل التابعة له | 0.6 / 0.3 | AppKit وCoreML وCoreAudio وAVFoundation وأطر النظام الأخرى | MIT؛ Zlib أو Apache-2.0 أو MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | التقاط الميكروفون عبر CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | إعادة أخذ العينات إلى 16 كيلوهرتز | MIT |
-| [ureq](https://github.com/algesten/ureq) مع rustls | 3.6 | تنزيل النماذج | MIT أو Apache-2.0؛ وrustls وaws-lc-rs بترخيصي ISC وApache-2.0 |
+| [ureq](https://github.com/algesten/ureq) مع rustls | 3.5 | تنزيل النماذج | MIT أو Apache-2.0؛ وrustls وring بترخيصي ISC وApache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | المجاميع الاختبارية للنماذج المنزَّلة | MIT أو Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | مفاتيح API في سلسلة المفاتيح | MIT أو Apache-2.0 |
 | [serde](https://serde.rs)، serde_json، anyhow، unicode-general-category | 1 | JSON، والأخطاء، ومفردات Parakeet | MIT أو Apache-2.0؛ Apache-2.0 |

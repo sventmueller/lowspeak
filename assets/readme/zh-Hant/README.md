@@ -429,7 +429,7 @@ Lowspeak 會在你按住 fn 時聽到你說的話，能在任何 App 中輸入�
 | [objc2](https://github.com/madsmtm/objc2) 及其框架 crate | 0.6 / 0.3 | AppKit、CoreML、CoreAudio、AVFoundation 和其他系統框架 | MIT；Zlib、Apache-2.0 或 MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | 透過 CoreAudio 擷取麥克風音訊 | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 重新取樣為 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq)（使用 rustls） | 3.6 | 下載模型 | MIT 或 Apache-2.0；rustls 和 aws-lc-rs 採用 ISC 和 Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq)（使用 rustls） | 3.5 | 下載模型 | MIT 或 Apache-2.0；rustls 和 ring 採用 ISC 和 Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | 所下載模型的核對碼 | MIT 或 Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | 鑰匙圈中的 API 密鑰 | MIT 或 Apache-2.0 |
 | [serde](https://serde.rs)、serde_json、anyhow、unicode-general-category | 1 | JSON、錯誤處理、Parakeet 的詞彙 | MIT 或 Apache-2.0；Apache-2.0 |

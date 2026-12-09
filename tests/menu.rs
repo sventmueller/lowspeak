@@ -401,14 +401,17 @@ fn main() {
         .isEnabled()
     );
 
-    for (status, hands_free) in [
-        (Status::Idle, false),
-        (Status::Starting, false),
-        (Status::Recording, false),
-        (Status::Recording, true),
-    ] {
+    assert_eq!(ui.show(Status::Idle, false, None), None);
+    let connecting = ui
+        .show(Status::Starting, false, None)
+        .expect("connecting starts the pulse");
+    for (status, hands_free) in [(Status::Recording, false), (Status::Recording, true)] {
         assert_eq!(ui.show(status, hands_free, None), None);
     }
+    assert!(
+        !ui.pulse(connecting),
+        "the pulse ends once the microphone is live"
+    );
     assert_eq!(ui.show(Status::Recording, true, Some(0.5)), None);
     let pulse = ui
         .show(Status::Transcribing, false, Some(0.5))

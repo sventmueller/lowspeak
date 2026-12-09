@@ -300,8 +300,10 @@ struct Running {
     open: bool,
     stop_asked: bool,
     cancel_asked: bool,
-    /// Sound arrived before the microphone reported that it opened; `Live` follows `Started`.
+    /// Sound arrived before the host was told the recording started; `Live` follows `Started`.
     heard: bool,
+    /// The host was told the recording started.
+    announced: bool,
     /// Dropped with the recording, which wakes its limit watcher.
     limit: Option<Sender<()>>,
 }
@@ -389,6 +391,7 @@ impl Dictation {
                 stop_asked: false,
                 cancel_asked: false,
                 heard: false,
+                announced: false,
                 limit: None,
             });
             number
@@ -466,7 +469,7 @@ impl Inner {
         let live = {
             let mut state = inner.lock();
             match state.recording.as_mut().filter(|r| r.number == number) {
-                Some(running) if running.open => true,
+                Some(running) if running.announced => true,
                 Some(running) => {
                     running.heard = true;
                     false
@@ -481,7 +484,7 @@ impl Inner {
 
     /// The microphone of dictation `number` opened, or failed to.
     fn opened(inner: &Arc<Inner>, number: u64, result: Result<(), StartError>) {
-        let (target, stop, cancel, heard) = {
+        let (target, stop, cancel) = {
             let mut state = inner.lock();
             let Some(running) = state.recording.as_mut().filter(|r| r.number == number) else {
                 return;
@@ -501,23 +504,34 @@ impl Inner {
                 return;
             }
             running.open = true;
-            let (stop, cancel, heard) = (running.stop_asked, running.cancel_asked, running.heard);
+            let (stop, cancel) = (running.stop_asked, running.cancel_asked);
             if cancel {
                 state.recording = None;
             } else if !stop {
                 running.limit = Some(Inner::watch_limit(inner, number, target));
             }
-            (target, stop, cancel, heard)
+            (target, stop, cancel)
         };
         if cancel {
             inner.recorder.stop(Box::new(drop));
             return;
         }
         (inner.events)(Event::Started(target));
+        let heard = {
+            let mut state = inner.lock();
+            state
+                .recording
+                .as_mut()
+                .filter(|r| r.number == number)
+                .is_some_and(|running| {
+                    running.announced = true;
+                    running.heard
+                })
+        };
         if stop {
             Inner::stop(inner, target, None);
         } else if heard {
-            Inner::heard(inner, number, target);
+            (inner.events)(Event::Live(target));
         }
     }
 

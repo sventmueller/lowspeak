@@ -429,7 +429,7 @@ Apple Siliconでの測定値です。
 | [objc2](https://github.com/madsmtm/objc2)とそのフレームワーククレート | 0.6 / 0.3 | AppKit、CoreML、CoreAudio、AVFoundationなどのシステムフレームワーク | MIT; Zlib, Apache-2.0 or MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | CoreAudioによるマイクの録音 | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 16 kHzへのリサンプリング | MIT |
-| rustlsを使った[ureq](https://github.com/algesten/ureq) | 3.6 | モデルのダウンロード | MIT or Apache-2.0; rustlsとaws-lc-rsはISCとApache-2.0 |
+| rustlsを使った[ureq](https://github.com/algesten/ureq) | 3.5 | モデルのダウンロード | MIT or Apache-2.0; rustlsとringはISCとApache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | ダウンロードしたモデルのチェックサム | MIT or Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | キーチェーン内のAPIキー | MIT or Apache-2.0 |
 | [serde](https://serde.rs)、serde_json、anyhow、unicode-general-category | 1 | JSON、エラー、Parakeetの語彙 | MIT or Apache-2.0; Apache-2.0 |

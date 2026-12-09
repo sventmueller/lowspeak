@@ -429,7 +429,7 @@ Apple Silicon에서 측정했습니다.
 | [objc2](https://github.com/madsmtm/objc2) 및 프레임워크 크레이트 | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation 및 기타 시스템 프레임워크 | MIT; Zlib, Apache-2.0 or MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | CoreAudio를 통한 마이크 녹음 | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 16kHz로 리샘플링 | MIT |
-| rustls를 사용하는 [ureq](https://github.com/algesten/ureq) | 3.6 | 모델 다운로드 | MIT or Apache-2.0; rustls와 aws-lc-rs은 ISC 및 Apache-2.0 |
+| rustls를 사용하는 [ureq](https://github.com/algesten/ureq) | 3.5 | 모델 다운로드 | MIT or Apache-2.0; rustls와 ring은 ISC 및 Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | 다운로드한 모델의 체크섬 | MIT or Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | 키체인의 API 키 | MIT or Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, 오류, Parakeet의 어휘 | MIT or Apache-2.0; Apache-2.0 |

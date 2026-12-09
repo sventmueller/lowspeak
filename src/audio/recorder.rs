@@ -2,7 +2,7 @@
 
 use std::fmt;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -15,7 +15,10 @@ use objc2_av_foundation::{
 };
 
 use super::SAMPLE_RATE;
+use super::input_volume::Applied;
 use super::preprocess::{resample, rms};
+use super::profile::{self, Profile};
+use crate::config::settings;
 use crate::i18n::Texts;
 use crate::util::filelog;
 
@@ -23,6 +26,10 @@ static MIC_PERMISSION: AtomicBool = AtomicBool::new(false);
 
 /// How soon after the first real sound the [`OnLive`] callback runs at the latest.
 const LIVE_POLL_INTERVAL: Duration = Duration::from_millis(10);
+/// Blocks of this many milliseconds decide whether the microphone delivers sound.
+const LIVE_BLOCK_MS: u32 = 5;
+/// Blocks in a row that must carry sound, so a single click does not count.
+const LIVE_BLOCKS: u32 = 5;
 
 /// Asks for microphone access up front so the first recording is not lost to the prompt.
 pub fn request_mic_permission() {
@@ -166,6 +173,10 @@ pub struct Recorder {
     buffer: Option<Arc<SampleBuffer>>,
     live_watch: Option<LiveWatch>,
     device_rate: u32,
+    volume: Option<Applied>,
+    /// The microphone's UID and what Lowspeak knows about it.
+    profile: Option<(String, Profile)>,
+    channels: Option<Channels>,
 }
 
 /// Called at most once per recording, from a background thread, soon after the first real sound
@@ -214,9 +225,89 @@ fn watch_live(on_live: OnLive) -> std::io::Result<LiveWatch> {
     Ok(LiveWatch(signal))
 }
 
+/// Recognises the first real sound: blocks of samples mostly non-zero, several in a row.
+struct LiveDetector {
+    block: usize,
+    seen: usize,
+    sounding: usize,
+    blocks: u32,
+    live: bool,
+}
+
+impl LiveDetector {
+    fn new(sample_rate: u32) -> Self {
+        Self {
+            block: usize::try_from(sample_rate * LIVE_BLOCK_MS / 1000)
+                .unwrap_or(1)
+                .max(1),
+            seen: 0,
+            sounding: 0,
+            blocks: 0,
+            live: false,
+        }
+    }
+
+    /// Tells whether this sample made the microphone live.
+    fn sample(&mut self, sample: f32) -> bool {
+        if self.live {
+            return false;
+        }
+        self.seen += 1;
+        // Bluetooth headsets deliver exact zeros while they switch to their headset profile.
+        if sample.abs() > 1e-6 {
+            self.sounding += 1;
+        }
+        if self.seen < self.block {
+            return false;
+        }
+        self.blocks = if self.sounding * 2 >= self.block {
+            self.blocks + 1
+        } else {
+            0
+        };
+        self.seen = 0;
+        self.sounding = 0;
+        self.live = self.blocks >= LIVE_BLOCKS;
+        self.live
+    }
+}
+
+/// The input channels a recording mixes and the energy of each.
+struct Channels {
+    count: usize,
+    /// Bit mask of the mixed channels.
+    mixed: u64,
+    energy: Arc<[AtomicU64]>,
+}
+
+impl Channels {
+    fn new(count: u16, learned: Option<u64>) -> Self {
+        let count = usize::from(count.max(1));
+        let all = if count >= 64 {
+            u64::MAX
+        } else {
+            (1u64 << count) - 1
+        };
+        let mixed = learned.map_or(all, |mask| mask & all);
+        Self {
+            count,
+            mixed: if mixed == 0 { all } else { mixed },
+            energy: (0..count).map(|_| AtomicU64::new(0)).collect(),
+        }
+    }
+
+    fn energy(&self) -> Vec<f64> {
+        self.energy
+            .iter()
+            .map(|energy| f64::from_bits(energy.load(Ordering::Relaxed)))
+            .collect()
+    }
+}
+
 fn build_stream<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
+    channels: &Channels,
     buffer: Arc<SampleBuffer>,
     signal: Arc<LiveSignal>,
 ) -> Result<cpal::Stream, cpal::Error>
@@ -224,26 +315,34 @@ where
     T: SizedSample,
     f32: FromSample<T>,
 {
-    let channels = usize::from(config.channels.max(1));
-    let scale = 1.0 / f32::from(config.channels.max(1));
-    let mut heard = false;
+    let count = channels.count;
+    let mixed = channels.mixed;
+    let scale = 1.0 / mixed.count_ones().max(1) as f32;
+    let energy = Arc::clone(&channels.energy);
+    let mut sums = vec![0.0f64; count];
+    let mut live = LiveDetector::new(config.sample_rate);
     device.build_input_stream::<T, _, _>(
         config,
         move |data: &[T], _| {
-            let mono = data.chunks_exact(channels).map(|frame| {
-                frame
-                    .iter()
-                    .map(|&sample| sample.to_sample::<f32>())
-                    .sum::<f32>()
-                    * scale
+            let mono = data.chunks_exact(count).map(|frame| {
+                let mut sum = 0.0f32;
+                for (channel, &sample) in frame.iter().enumerate() {
+                    let sample = sample.to_sample::<f32>();
+                    sums[channel] += f64::from(sample * sample);
+                    if mixed & (1 << channel) != 0 {
+                        sum += sample;
+                    }
+                }
+                sum * scale
             });
-            // Bluetooth headsets deliver exact zeros while they switch to their headset profile.
-            buffer.append(mono.inspect(|sample| {
-                if !heard && sample.abs() > 1e-6 {
-                    heard = true;
+            buffer.append(mono.inspect(|&sample| {
+                if live.sample(sample) {
                     signal.live.store(true, Ordering::Release);
                 }
             }));
+            for (total, &sum) in energy.iter().zip(&sums) {
+                total.store(sum.to_bits(), Ordering::Relaxed);
+            }
         },
         |error| flog!(filelog::AUDIO, "Stream error: {error}"),
         None,
@@ -297,6 +396,9 @@ impl Recorder {
             buffer: None,
             live_watch: None,
             device_rate: SAMPLE_RATE,
+            volume: None,
+            profile: None,
+            channels: None,
         }
     }
 
@@ -320,6 +422,7 @@ impl Recorder {
             flog!(filelog::AUDIO, "Stopping previous stream before restart");
         }
         self.live_watch = None;
+        self.volume = None;
 
         let device = input_device(microphone).ok_or(StartError::NoMicrophone)?;
         let supported = device
@@ -337,6 +440,19 @@ impl Recorder {
             config.channels,
             supported.sample_format()
         );
+        let uid = device.id().ok().map(|id| id.id().to_owned());
+        let mut known: Profile = uid
+            .as_deref()
+            .and_then(settings::device_profile)
+            .unwrap_or_default();
+        let volume = uid.as_deref().and_then(|uid| {
+            let name = device
+                .description()
+                .map(|description| description.name().to_owned())
+                .unwrap_or_default();
+            Applied::set(uid, &name, &mut known)
+        });
+        let channels = Channels::new(config.channels, known.channels);
         let seconds = usize::try_from(max_duration.as_secs()).unwrap_or(usize::MAX);
         let capacity = seconds.saturating_mul(config.sample_rate as usize);
         let buffer = Arc::new(SampleBuffer::with_capacity(capacity));
@@ -345,10 +461,10 @@ impl Recorder {
             watch_live(on_live).map_err(|error| device_error("Watching the microphone", error))?;
         let signal = live_watch.signal();
         let stream = match supported.sample_format() {
-            SampleFormat::F32 => build_stream::<f32>(&device, config, shared, signal),
-            SampleFormat::I16 => build_stream::<i16>(&device, config, shared, signal),
-            SampleFormat::I32 => build_stream::<i32>(&device, config, shared, signal),
-            SampleFormat::F64 => build_stream::<f64>(&device, config, shared, signal),
+            SampleFormat::F32 => build_stream::<f32>(&device, config, &channels, shared, signal),
+            SampleFormat::I16 => build_stream::<i16>(&device, config, &channels, shared, signal),
+            SampleFormat::I32 => build_stream::<i32>(&device, config, &channels, shared, signal),
+            SampleFormat::F64 => build_stream::<f64>(&device, config, &channels, shared, signal),
             format => {
                 return Err(device_error(
                     "Opening the microphone",
@@ -361,6 +477,9 @@ impl Recorder {
             .play()
             .map_err(|error| device_error("Starting the microphone", error))?;
         self.device_rate = config.sample_rate;
+        self.volume = volume;
+        self.profile = uid.map(|uid| (uid, known));
+        self.channels = Some(channels);
         self.buffer = Some(buffer);
         self.live_watch = Some(live_watch);
         self.stream = Some(stream);
@@ -392,10 +511,18 @@ impl Recorder {
         };
         drop(self.stream.take());
         self.live_watch = None;
+        let used = self.volume.take().map(|applied| applied.used());
         Captured {
             buffer: self.buffer.take(),
             sample_rate: self.device_rate,
             mic_modes: (mode_name(active_mode), mode_name(chosen_mode)),
+            profile: self.profile.take(),
+            used,
+            energy: self
+                .channels
+                .take()
+                .map(|channels| channels.energy())
+                .unwrap_or_default(),
         }
     }
 }
@@ -406,6 +533,10 @@ pub struct Captured {
     sample_rate: u32,
     /// Active and chosen Mic Mode, for the log.
     mic_modes: (&'static str, &'static str),
+    profile: Option<(String, Profile)>,
+    /// The input volume it was recorded at, if Lowspeak set one.
+    used: Option<f32>,
+    energy: Vec<f64>,
 }
 
 impl Captured {
@@ -427,17 +558,32 @@ impl Captured {
             );
         }
         let (active, chosen) = self.mic_modes;
+        let peak = samples
+            .iter()
+            .fold(0.0f32, |peak, sample| peak.max(sample.abs()));
+        let measured = profile::measure(&samples, self.sample_rate);
         flog!(
             filelog::AUDIO,
-            "Recording stopped ({} samples, {:.1}s at {} Hz, RMS {:.4}, peak {:.3}, mic mode {active} (chosen: {chosen}))",
+            "Recording stopped ({} samples, {:.1}s at {} Hz, RMS {:.4}, peak {peak:.3}, speech {}, clipping {}, mic mode {active} (chosen: {chosen}))",
             samples.len(),
             samples.len() as f64 / f64::from(self.sample_rate),
             self.sample_rate,
             rms(&samples),
-            samples
-                .iter()
-                .fold(0.0f32, |peak, sample| peak.max(sample.abs())),
+            measured
+                .speech_db
+                .map_or_else(|| "none".to_owned(), |db| format!("{db:.1} dBFS")),
+            measured.clipping,
         );
+        if let Some((uid, mut known)) = self.profile {
+            let learned = known.learn(self.used, measured, &self.energy);
+            let restored = known.restore.take().is_some();
+            if learned || restored {
+                settings::set_device_profile(&uid, &known);
+            }
+            if learned {
+                flog!(filelog::AUDIO, "Microphone profile learned: {known:?}");
+            }
+        }
         resample(&samples, self.sample_rate)
     }
 }

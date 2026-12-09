@@ -73,7 +73,11 @@ pub fn run(mut job: Job, services: &Services) -> Result<Outcome, TranscriptionEr
     if too_short(&job.samples) {
         return Ok(Outcome::TooShort);
     }
-    let raw = std::mem::take(&mut job.samples);
+    let mut raw = std::mem::take(&mut job.samples);
+    if let Some(limited) = preprocess::soft_limited(&raw) {
+        flog!(filelog::APP, "Peaks beyond full scale softly limited");
+        raw = Arc::new(limited);
+    }
     if job.raw_parakeet_first
         && let Some(text) = parakeet_on_raw_audio(&job, Arc::clone(&raw), services)
     {

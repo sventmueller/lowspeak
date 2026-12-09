@@ -163,6 +163,14 @@ pub enum Icon {
     HandsFree,
     /// The idle icon blinking while dictations are transcribed.
     Pulsing,
+    /// The recording icon blinking until the microphone delivers sound.
+    Connecting,
+}
+
+impl Icon {
+    fn blinks(self) -> bool {
+        matches!(self, Self::Pulsing | Self::Connecting)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -174,7 +182,8 @@ pub struct Look {
 
 pub fn look(status: Status, hands_free: bool, download: Option<f64>) -> Look {
     let icon = match status {
-        Status::Idle | Status::Starting => Icon::Idle,
+        Status::Idle => Icon::Idle,
+        Status::Starting => Icon::Connecting,
         Status::Recording if hands_free => Icon::HandsFree,
         Status::Recording => Icon::Recording,
         Status::Transcribing => Icon::Pulsing,
@@ -254,11 +263,8 @@ impl StatusUi {
         if self.shown.as_ref() == Some(&look) {
             return None;
         }
-        let was_pulsing = self
-            .shown
-            .as_ref()
-            .is_some_and(|shown| shown.icon == Icon::Pulsing);
-        let pulsing = look.icon == Icon::Pulsing;
+        let was_pulsing = self.shown.as_ref().is_some_and(|shown| shown.icon.blinks());
+        let pulsing = look.icon.blinks();
         self.shown = Some(look);
         if pulsing != was_pulsing {
             self.pulse_generation += 1;
@@ -299,6 +305,8 @@ impl StatusUi {
             Icon::HandsFree => &self.icons.hands_free,
             Icon::Pulsing if self.pulse_visible => idle,
             Icon::Pulsing => &self.icons.blank,
+            Icon::Connecting if self.pulse_visible => &self.icons.recording,
+            Icon::Connecting => &self.icons.blank,
         };
         button.setImage(Some(image));
         button.setTitle(&NSString::from_str(&look.title));
@@ -591,7 +599,7 @@ mod tests {
             }
         );
         assert_eq!(look(Status::Recording, true, None).icon, Icon::HandsFree);
-        assert_eq!(look(Status::Starting, false, None).icon, Icon::Idle);
+        assert_eq!(look(Status::Starting, false, None).icon, Icon::Connecting);
         assert_eq!(
             look(Status::Transcribing, false, Some(1.0)),
             Look {
