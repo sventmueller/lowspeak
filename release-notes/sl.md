@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 posodablja komponente, iz katerih je zgrajen. Pri načinu uporabe se nič ne spremeni.
+Lowspeak 1.0.7 se prilagodi vsakemu mikrofonu. Za vsakega se nauči ustrezno vhodno glasnost in jo nastavi le med nareko, in le tam, kjer ta glasnost dejansko spremeni signal. Zvok ob začetku se zdaj zanesljivo zasliši tudi z AirPods in drugimi slušalkami Bluetooth, ikona v menijski vrstici pa utripa, dokler se mikrofon še povezuje. Lowspeak ne opozarja več na tih mikrofon, medtem ko se slušalke še povezujejo.

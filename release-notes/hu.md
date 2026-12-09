@@ -1,1 +1,1 @@
-A Lowspeak 1.0.6 frissíti azokat az összetevőket, amelyekből készült. A használatában semmi sem változik.
+A Lowspeak 1.0.7 minden mikrofonhoz alkalmazkodik. Mindegyikhez megtanulja a megfelelő bemeneti hangerőt, és csak diktálás közben állítja be, és csak ott, ahol ez a hangerő ténylegesen megváltoztatja a jelet. Az indítóhang mostantól megbízhatóan hallható AirPods és más Bluetooth-headsetek esetén is, a menüsor ikonja pedig villog, amíg a mikrofon még csatlakozik. A Lowspeak már nem figyelmeztet néma mikrofonra, amíg egy headset még csatlakozik.

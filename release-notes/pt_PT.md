@@ -1,1 +1,1 @@
-O Lowspeak 1.0.6 atualiza os componentes de que é feito. Nada muda na forma como o utilizas.
+O Lowspeak 1.0.7 ajusta-se a cada microfone. Aprende o volume de entrada adequado a cada um e só o aplica enquanto ditas, e apenas onde esse volume altera realmente o sinal. O som de início toca agora de forma fiável com os AirPods e outros auscultadores Bluetooth, e o ícone da barra de menus pisca enquanto o microfone ainda está a ligar-se. O Lowspeak já não avisa de um microfone silencioso enquanto uns auscultadores ainda se estão a ligar.

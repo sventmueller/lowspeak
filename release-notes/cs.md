@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 aktualizuje součásti, ze kterých je sestaven. Způsob, jakým ho používáš, se nemění.
+Lowspeak 1.0.7 se přizpůsobí každému mikrofonu. Naučí se vhodnou vstupní hlasitost pro každý z nich a nastaví ji jen během diktování, a jen tam, kde tato hlasitost signál skutečně mění. Zvuk spuštění teď spolehlivě zazní i se sluchátky AirPods a dalšími Bluetooth headsety a ikona na řádku nabídek bliká, dokud se mikrofon připojuje. Lowspeak už neupozorňuje na ztlumený mikrofon, když se headset teprve připojuje.

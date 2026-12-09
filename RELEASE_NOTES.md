@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 brings the components it is built from up to date. Nothing changes in how you use it.
+Lowspeak 1.0.7 adjusts to each microphone. It learns the input volume that suits each one and sets it only while you dictate, and only where that volume actually changes the signal. The start sound now plays reliably with AirPods and other Bluetooth headsets, and the menu bar icon blinks while the microphone is still connecting. Lowspeak no longer warns of a silent microphone while a headset is still connecting.

@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 uppdaterar komponenterna som appen är byggd av. Inget ändras i hur du använder den.
+Lowspeak 1.0.7 anpassar sig efter varje mikrofon. Det lär sig vilken ingångsvolym som passar varje mikrofon och ställer in den bara medan du dikterar, och bara där volymen faktiskt ändrar signalen. Startljudet spelas nu tillförlitligt med AirPods och andra Bluetooth-headset, och symbolen i menyraden blinkar medan mikrofonen fortfarande ansluter. Lowspeak varnar inte längre för en tyst mikrofon medan ett headset fortfarande ansluter.

@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 actualizează componentele din care este construit. Nimic nu se schimbă în felul în care îl folosești.
+Lowspeak 1.0.7 se adaptează fiecărui microfon. Învață volumul de intrare potrivit pentru fiecare și îl setează doar cât timp dictezi, și doar acolo unde acest volum schimbă cu adevărat semnalul. Sunetul de pornire se aude acum în mod fiabil cu AirPods și alte căști Bluetooth, iar pictograma din bara de meniu clipește cât timp microfonul încă se conectează. Lowspeak nu mai avertizează despre un microfon mut cât timp căștile încă se conectează.

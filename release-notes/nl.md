@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 werkt de onderdelen bij waaruit het is opgebouwd. Aan hoe je het gebruikt verandert niets.
+Lowspeak 1.0.7 past zich aan elke microfoon aan. Het leert voor elke microfoon het passende invoervolume en stelt dat alleen in terwijl je dicteert, en alleen waar dat volume het signaal echt verandert. Het startgeluid klinkt nu betrouwbaar met AirPods en andere Bluetooth-headsets, en het symbool in de menubalk knippert zolang de microfoon nog verbinding maakt. Lowspeak waarschuwt niet meer voor een stille microfoon terwijl een headset nog verbinding maakt.

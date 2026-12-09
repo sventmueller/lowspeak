@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 actualiza los componentes con los que está hecho. No cambia nada en la forma en que lo usas.
+Lowspeak 1.0.7 se adapta a cada micrófono. Aprende el volumen de entrada adecuado para cada uno y solo lo aplica mientras dictas, y solo donde ese volumen cambia realmente la señal. El sonido de inicio ahora suena de forma fiable con los AirPods y otros auriculares Bluetooth, y el icono de la barra de menús parpadea mientras el micrófono todavía se conecta. Lowspeak ya no avisa de un micrófono silencioso mientras unos auriculares todavía se conectan.

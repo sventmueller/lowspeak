@@ -1,1 +1,1 @@
-Lowspeak 1.0.6, yapıldığı bileşenleri güncelliyor. Kullanım şeklinde hiçbir şey değişmiyor.
+Lowspeak 1.0.7 her mikrofona uyum sağlıyor. Her biri için uygun giriş ses düzeyini öğreniyor ve bunu yalnızca dikte ederken ve yalnızca bu düzeyin sinyali gerçekten değiştirdiği yerde ayarlıyor. Başlangıç sesi artık AirPods ve diğer Bluetooth kulaklıklarla güvenilir şekilde duyuluyor, menü çubuğundaki simge de mikrofon hâlâ bağlanırken yanıp sönüyor. Lowspeak, kulaklık hâlâ bağlanırken artık sessiz mikrofon uyarısı vermiyor.

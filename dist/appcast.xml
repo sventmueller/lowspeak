@@ -3,117 +3,117 @@
   <channel>
     <title>Lowspeak</title>
     <item>
-      <title>Lowspeak 1.0.6</title>
-      <pubDate>Sun, 22 Nov 2026 10:48:10 +0000</pubDate>
-      <sparkle:version>1.0.6</sparkle:version>
-      <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
+      <title>Lowspeak 1.0.7</title>
+      <pubDate>Wed, 09 Dec 2026 14:44:26 +0000</pubDate>
+      <sparkle:version>1.0.7</sparkle:version>
+      <sparkle:shortVersionString>1.0.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description sparkle:format="markdown" xml:lang="en"><![CDATA[Lowspeak 1.0.6 brings the components it is built from up to date. Nothing changes in how you use it.
+      <description sparkle:format="markdown" xml:lang="en"><![CDATA[Lowspeak 1.0.7 adjusts to each microphone. It learns the input volume that suits each one and sets it only while you dictate, and only where that volume actually changes the signal. The start sound now plays reliably with AirPods and other Bluetooth headsets, and the menu bar icon blinks while the microphone is still connecting. Lowspeak no longer warns of a silent microphone while a headset is still connecting.
 
 Something wrong or missing? [Report it on GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ar"><![CDATA[يُحدِّث Lowspeak 1.0.6 المكوّنات التي بُني منها إلى أحدث إصداراتها. لا يتغيّر شيء في طريقة استخدامك له.
+      <description sparkle:format="markdown" xml:lang="ar"><![CDATA[يتكيّف Lowspeak 1.0.7 مع كل ميكروفون. فهو يتعلّم مستوى صوت الإدخال المناسب لكل ميكروفون ولا يضبطه إلا أثناء الإملاء، وفقط حيث يغيّر هذا المستوى الإشارة فعلًا. أصبح صوت البدء يُسمع الآن بشكل موثوق مع AirPods وسماعات Bluetooth الأخرى، وتومض الأيقونة في شريط القائمة ما دام الميكروفون لا يزال يتصل. لم يعد Lowspeak يحذّر من ميكروفون صامت بينما لا تزال السماعة تتصل.
 
 هل هناك خطأ أو شيء ناقص؟ [أبلغ عنه على GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ca"><![CDATA[Lowspeak 1.0.6 actualitza els components amb què està fet. No canvia res en la manera com l'utilitzes.
+      <description sparkle:format="markdown" xml:lang="ca"><![CDATA[Lowspeak 1.0.7 s'adapta a cada micròfon. Aprèn el volum d'entrada adequat per a cadascun i només l'aplica mentre dictes, i només on aquest volum canvia realment el senyal. El so d'inici ara sona de manera fiable amb els AirPods i altres auriculars Bluetooth, i la icona de la barra de menús parpelleja mentre el micròfon encara s'està connectant. Lowspeak ja no avisa d'un micròfon silenciós mentre uns auriculars encara s'estan connectant.
 
 Alguna cosa falla o hi falta? [Comunica-ho a GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="cs"><![CDATA[Lowspeak 1.0.6 aktualizuje součásti, ze kterých je sestaven. Způsob, jakým ho používáš, se nemění.
+      <description sparkle:format="markdown" xml:lang="cs"><![CDATA[Lowspeak 1.0.7 se přizpůsobí každému mikrofonu. Naučí se vhodnou vstupní hlasitost pro každý z nich a nastaví ji jen během diktování, a jen tam, kde tato hlasitost signál skutečně mění. Zvuk spuštění teď spolehlivě zazní i se sluchátky AirPods a dalšími Bluetooth headsety a ikona na řádku nabídek bliká, dokud se mikrofon připojuje. Lowspeak už neupozorňuje na ztlumený mikrofon, když se headset teprve připojuje.
 
 Něco nefunguje nebo chybí? [Nahlaste to na GitHubu](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="da"><![CDATA[Lowspeak 1.0.6 opdaterer de komponenter, appen er bygget af. Intet ændrer sig i den måde, du bruger den på.
+      <description sparkle:format="markdown" xml:lang="da"><![CDATA[Lowspeak 1.0.7 tilpasser sig hver mikrofon. Det lærer den passende indgangslydstyrke for hver enkelt og indstiller den kun, mens du dikterer, og kun hvor lydstyrken faktisk ændrer signalet. Startlyden afspilles nu pålideligt med AirPods og andre Bluetooth-headsets, og symbolet på menulinjen blinker, mens mikrofonen stadig forbinder. Lowspeak advarer ikke længere om en stum mikrofon, mens et headset stadig forbinder.
 
 Er noget forkert, eller mangler noget? [Rapportér det på GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="de"><![CDATA[Lowspeak 1.0.6 bringt die Komponenten, aus denen es gebaut ist, auf den neuesten Stand. An der Bedienung ändert sich nichts.
+      <description sparkle:format="markdown" xml:lang="de"><![CDATA[Lowspeak 1.0.7 stellt sich auf jedes Mikrofon ein. Es lernt für jedes Mikrofon die passende Eingangslautstärke und setzt sie nur, während du diktierst, und nur dort, wo diese Lautstärke das Signal tatsächlich verändert. Der Startton kommt jetzt auch mit AirPods und anderen Bluetooth-Headsets zuverlässig an, und das Symbol in der Menüleiste blinkt, solange das Mikrofon noch verbindet. Lowspeak warnt nicht mehr vor einem stummen Mikrofon, während ein Headset noch verbindet.
 
 Fehlt etwas oder stimmt etwas nicht? [Melde es auf GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="el"><![CDATA[Το Lowspeak 1.0.6 ενημερώνει τα στοιχεία από τα οποία είναι φτιαγμένο. Τίποτα δεν αλλάζει στον τρόπο που το χρησιμοποιείς.
+      <description sparkle:format="markdown" xml:lang="el"><![CDATA[Το Lowspeak 1.0.7 προσαρμόζεται σε κάθε μικρόφωνο. Μαθαίνει την κατάλληλη ένταση εισόδου για το καθένα και τη ρυθμίζει μόνο όσο υπαγορεύεις, και μόνο εκεί όπου αυτή η ένταση αλλάζει πράγματι το σήμα. Ο ήχος έναρξης ακούγεται πλέον αξιόπιστα με τα AirPods και άλλα ακουστικά Bluetooth, και το εικονίδιο στη γραμμή μενού αναβοσβήνει όσο το μικρόφωνο συνδέεται ακόμη. Το Lowspeak δεν προειδοποιεί πλέον για σιωπηλό μικρόφωνο όσο ένα σετ ακουστικών συνδέεται ακόμη.
 
 Κάτι δεν λειτουργεί ή λείπει; [Αναφέρετέ το στο GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="es"><![CDATA[Lowspeak 1.0.6 actualiza los componentes con los que está hecho. No cambia nada en la forma en que lo usas.
+      <description sparkle:format="markdown" xml:lang="es"><![CDATA[Lowspeak 1.0.7 se adapta a cada micrófono. Aprende el volumen de entrada adecuado para cada uno y solo lo aplica mientras dictas, y solo donde ese volumen cambia realmente la señal. El sonido de inicio ahora suena de forma fiable con los AirPods y otros auriculares Bluetooth, y el icono de la barra de menús parpadea mientras el micrófono todavía se conecta. Lowspeak ya no avisa de un micrófono silencioso mientras unos auriculares todavía se conectan.
 
 ¿Algo falla o falta? [Avísanos en GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="fi"><![CDATA[Lowspeak 1.0.6 päivittää osat, joista se on rakennettu. Sen käyttö ei muutu mitenkään.
+      <description sparkle:format="markdown" xml:lang="fi"><![CDATA[Lowspeak 1.0.7 mukautuu jokaiseen mikrofoniin. Se oppii kullekin mikrofonille sopivan tulovoimakkuuden ja asettaa sen vain sanelun ajaksi ja vain silloin, kun voimakkuus todella muuttaa signaalia. Aloitusääni kuuluu nyt luotettavasti AirPodsien ja muiden Bluetooth-kuulokkeiden kanssa, ja valikkorivin kuvake vilkkuu, kun mikrofoni vielä yhdistää. Lowspeak ei enää varoita mykästä mikrofonista, kun kuulokkeet vielä yhdistävät.
 
 Onko jokin vialla tai puuttuuko jotain? [Ilmoita siitä GitHubissa](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="fr"><![CDATA[Lowspeak 1.0.6 met à jour les composants dont il est fait. Rien ne change dans la façon dont tu l'utilises.
+      <description sparkle:format="markdown" xml:lang="fr"><![CDATA[Lowspeak 1.0.7 s'adapte à chaque micro. Il apprend le volume d'entrée qui convient à chacun et ne l'applique que pendant que tu dictes, et seulement là où ce volume modifie réellement le signal. Le son de démarrage se fait désormais entendre de façon fiable avec les AirPods et les autres casques Bluetooth, et l'icône de la barre des menus clignote tant que le micro se connecte encore. Lowspeak ne signale plus un micro muet pendant qu'un casque se connecte encore.
 
 Quelque chose ne va pas ou manque ? [Signalez-le sur GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="he"><![CDATA[Lowspeak 1.0.6 מעדכן את הרכיבים שמהם הוא בנוי. שום דבר לא משתנה באופן השימוש בו.
+      <description sparkle:format="markdown" xml:lang="he"><![CDATA[Lowspeak 1.0.7 מתאים את עצמו לכל מיקרופון. הוא לומד את עוצמת הקלט המתאימה לכל אחד ומגדיר אותה רק בזמן ההכתבה, ורק היכן שהעוצמה הזו באמת משנה את האות. צליל ההתחלה נשמע עכשיו באופן אמין גם עם AirPods ואוזניות Bluetooth אחרות, והסמל בשורת התפריטים מהבהב כל עוד המיקרופון עדיין מתחבר. Lowspeak כבר לא מזהיר על מיקרופון שקט בזמן שאוזניות עדיין מתחברות.
 
 משהו לא תקין או חסר? [דווחו על כך ב-GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="hi"><![CDATA[Lowspeak 1.0.6 उन घटकों को अपडेट करता है जिनसे यह बना है। इसे इस्तेमाल करने के तरीके में कुछ नहीं बदलता।
+      <description sparkle:format="markdown" xml:lang="hi"><![CDATA[Lowspeak 1.0.7 हर माइक्रोफ़ोन के अनुसार ढल जाता है। यह हर माइक्रोफ़ोन के लिए सही इनपुट वॉल्यूम सीखता है और उसे केवल डिक्टेशन के दौरान लगाता है, और केवल वहीं जहाँ यह वॉल्यूम वास्तव में सिग्नल बदलता है। स्टार्ट साउंड अब AirPods और अन्य Bluetooth हेडसेट के साथ भी भरोसेमंद ढंग से सुनाई देता है, और माइक्रोफ़ोन के कनेक्ट होते समय मेनू बार का आइकन टिमटिमाता है। हेडसेट के कनेक्ट होते समय Lowspeak अब मूक माइक्रोफ़ोन की चेतावनी नहीं देता।
 
 कुछ गलत है या कुछ छूट गया है? [GitHub पर बताएँ](https://github.com/sventmueller/lowspeak/issues/new/choose)।]]></description>
-      <description sparkle:format="markdown" xml:lang="hr"><![CDATA[Lowspeak 1.0.6 ažurira komponente od kojih je izgrađen. U načinu na koji ga koristiš ništa se ne mijenja.
+      <description sparkle:format="markdown" xml:lang="hr"><![CDATA[Lowspeak 1.0.7 prilagođava se svakom mikrofonu. Za svaki uči odgovarajuću ulaznu glasnoću i postavlja je samo dok diktiraš, i samo ondje gdje ta glasnoća stvarno mijenja signal. Zvuk pokretanja sada se pouzdano čuje i s AirPods i drugim Bluetooth slušalicama, a ikona na traci izbornika treperi dok se mikrofon još povezuje. Lowspeak više ne upozorava na utišani mikrofon dok se slušalice još povezuju.
 
 Nešto ne radi ili nedostaje? [Prijavite to na GitHubu](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="hu"><![CDATA[A Lowspeak 1.0.6 frissíti azokat az összetevőket, amelyekből készült. A használatában semmi sem változik.
+      <description sparkle:format="markdown" xml:lang="hu"><![CDATA[A Lowspeak 1.0.7 minden mikrofonhoz alkalmazkodik. Mindegyikhez megtanulja a megfelelő bemeneti hangerőt, és csak diktálás közben állítja be, és csak ott, ahol ez a hangerő ténylegesen megváltoztatja a jelet. Az indítóhang mostantól megbízhatóan hallható AirPods és más Bluetooth-headsetek esetén is, a menüsor ikonja pedig villog, amíg a mikrofon még csatlakozik. A Lowspeak már nem figyelmeztet néma mikrofonra, amíg egy headset még csatlakozik.
 
 Valami nem működik vagy hiányzik? [Jelezze a GitHubon](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="id"><![CDATA[Lowspeak 1.0.6 memperbarui komponen yang menyusunnya. Tidak ada yang berubah dalam cara kamu menggunakannya.
+      <description sparkle:format="markdown" xml:lang="id"><![CDATA[Lowspeak 1.0.7 menyesuaikan diri dengan setiap mikrofon. Lowspeak mempelajari volume input yang cocok untuk masing-masing dan hanya menerapkannya selama kamu mendikte, dan hanya di tempat volume itu benar-benar mengubah sinyal. Suara mulai kini terdengar dengan andal di AirPods dan headset Bluetooth lainnya, dan ikon di bar menu berkedip selama mikrofon masih tersambung. Lowspeak tidak lagi memperingatkan mikrofon senyap selama headset masih tersambung.
 
 Ada yang salah atau kurang? [Laporkan di GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="it"><![CDATA[Lowspeak 1.0.6 aggiorna i componenti di cui è fatto. Non cambia nulla nel modo in cui lo usi.
+      <description sparkle:format="markdown" xml:lang="it"><![CDATA[Lowspeak 1.0.7 si adatta a ogni microfono. Impara il volume di ingresso adatto a ciascuno e lo imposta solo mentre detti, e solo dove quel volume cambia davvero il segnale. Il suono di avvio ora si sente in modo affidabile con gli AirPods e le altre cuffie Bluetooth, e l'icona nella barra dei menu lampeggia finché il microfono si sta ancora collegando. Lowspeak non segnala più un microfono muto mentre le cuffie si stanno ancora collegando.
 
 Qualcosa non va o manca? [Segnalalo su GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ja"><![CDATA[Lowspeak 1.0.6では、アプリを構成するコンポーネントを最新版に更新しました。使い方に変更はありません。
+      <description sparkle:format="markdown" xml:lang="ja"><![CDATA[Lowspeak 1.0.7 はマイクごとに最適化されます。マイクごとに適した入力音量を学習し、音声入力中だけ、しかもその音量が実際に信号を変える場合にだけ設定します。AirPods などの Bluetooth ヘッドセットでも開始音が確実に聞こえるようになり、マイクの接続中はメニューバーのアイコンが点滅します。ヘッドセットの接続中に、マイクが無音だという警告が出ることはなくなりました。
 
 不具合や足りない点がありましたら、[GitHubで報告してください](https://github.com/sventmueller/lowspeak/issues/new/choose)。]]></description>
-      <description sparkle:format="markdown" xml:lang="ko"><![CDATA[Lowspeak 1.0.6은 앱을 이루는 구성 요소를 최신 버전으로 업데이트합니다. 사용 방법은 달라지지 않습니다.
+      <description sparkle:format="markdown" xml:lang="ko"><![CDATA[Lowspeak 1.0.7은 마이크마다 맞춰 조정됩니다. 마이크별로 알맞은 입력 음량을 학습하여 받아쓰는 동안에만, 그리고 그 음량이 실제로 신호를 바꾸는 경우에만 설정합니다. 이제 AirPods 및 기타 Bluetooth 헤드셋에서도 시작음이 안정적으로 들리며, 마이크가 연결되는 동안 메뉴 막대의 아이콘이 깜박입니다. 헤드셋이 아직 연결 중일 때 Lowspeak가 마이크가 무음이라고 경고하지 않습니다.
 
 문제가 있거나 빠진 것이 있나요? [GitHub에 알려 주세요](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ms"><![CDATA[Lowspeak 1.0.6 mengemas kini komponen yang membinanya. Tiada apa yang berubah dalam cara anda menggunakannya.
+      <description sparkle:format="markdown" xml:lang="ms"><![CDATA[Lowspeak 1.0.7 menyesuaikan diri dengan setiap mikrofon. Ia mempelajari kelantangan input yang sesuai untuk setiap satu dan hanya menetapkannya semasa anda mengimlak, dan hanya di tempat kelantangan itu benar-benar mengubah isyarat. Bunyi mula kini kedengaran dengan pasti dengan AirPods dan set kepala Bluetooth lain, dan ikon di bar menu berkelip selagi mikrofon masih bersambung. Lowspeak tidak lagi memberi amaran tentang mikrofon senyap selagi set kepala masih bersambung.
 
 Ada yang salah atau tiada? [Laporkan di GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="nl"><![CDATA[Lowspeak 1.0.6 werkt de onderdelen bij waaruit het is opgebouwd. Aan hoe je het gebruikt verandert niets.
+      <description sparkle:format="markdown" xml:lang="nl"><![CDATA[Lowspeak 1.0.7 past zich aan elke microfoon aan. Het leert voor elke microfoon het passende invoervolume en stelt dat alleen in terwijl je dicteert, en alleen waar dat volume het signaal echt verandert. Het startgeluid klinkt nu betrouwbaar met AirPods en andere Bluetooth-headsets, en het symbool in de menubalk knippert zolang de microfoon nog verbinding maakt. Lowspeak waarschuwt niet meer voor een stille microfoon terwijl een headset nog verbinding maakt.
 
 Klopt er iets niet of mist er iets? [Meld het op GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="no"><![CDATA[Lowspeak 1.0.6 oppdaterer komponentene appen er bygget av. Ingenting endres i måten du bruker den på.
+      <description sparkle:format="markdown" xml:lang="no"><![CDATA[Lowspeak 1.0.7 tilpasser seg hver mikrofon. Den lærer hvilket inngangsvolum som passer for hver enkelt, og stiller det inn bare mens du dikterer, og bare der volumet faktisk endrer signalet. Startlyden spilles nå pålitelig med AirPods og andre Bluetooth-hodesett, og symbolet i menylinjen blinker mens mikrofonen fortsatt kobler til. Lowspeak advarer ikke lenger om en stum mikrofon mens et hodesett fortsatt kobler til.
 
 Er noe feil, eller mangler noe? [Rapporter det på GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="pl"><![CDATA[Lowspeak 1.0.6 aktualizuje komponenty, z których jest zbudowany. Sposób korzystania z niego się nie zmienia.
+      <description sparkle:format="markdown" xml:lang="pl"><![CDATA[Lowspeak 1.0.7 dostosowuje się do każdego mikrofonu. Uczy się odpowiedniej głośności wejścia dla każdego z nich i ustawia ją tylko podczas dyktowania, i tylko tam, gdzie ta głośność rzeczywiście zmienia sygnał. Dźwięk startu jest teraz niezawodnie słyszalny w AirPods i innych słuchawkach Bluetooth, a ikona na pasku menu miga, dopóki mikrofon się łączy. Lowspeak nie ostrzega już o wyciszonym mikrofonie, gdy słuchawki wciąż się łączą.
 
 Coś nie działa lub czegoś brakuje? [Zgłoś to na GitHubie](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="pt_BR"><![CDATA[O Lowspeak 1.0.6 atualiza os componentes de que é feito. Nada muda na forma como você o usa.
+      <description sparkle:format="markdown" xml:lang="pt_BR"><![CDATA[O Lowspeak 1.0.7 se ajusta a cada microfone. Ele aprende o volume de entrada adequado para cada um e só o aplica enquanto você dita, e apenas onde esse volume realmente muda o sinal. O som de início agora toca de forma confiável com AirPods e outros fones Bluetooth, e o ícone da barra de menus pisca enquanto o microfone ainda está se conectando. O Lowspeak não avisa mais sobre um microfone mudo enquanto um fone ainda está se conectando.
 
 Algo errado ou faltando? [Informe no GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="pt_PT"><![CDATA[O Lowspeak 1.0.6 atualiza os componentes de que é feito. Nada muda na forma como o utilizas.
+      <description sparkle:format="markdown" xml:lang="pt_PT"><![CDATA[O Lowspeak 1.0.7 ajusta-se a cada microfone. Aprende o volume de entrada adequado a cada um e só o aplica enquanto ditas, e apenas onde esse volume altera realmente o sinal. O som de início toca agora de forma fiável com os AirPods e outros auscultadores Bluetooth, e o ícone da barra de menus pisca enquanto o microfone ainda está a ligar-se. O Lowspeak já não avisa de um microfone silencioso enquanto uns auscultadores ainda se estão a ligar.
 
 Algo errado ou em falta? [Comunique-o no GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ro"><![CDATA[Lowspeak 1.0.6 actualizează componentele din care este construit. Nimic nu se schimbă în felul în care îl folosești.
+      <description sparkle:format="markdown" xml:lang="ro"><![CDATA[Lowspeak 1.0.7 se adaptează fiecărui microfon. Învață volumul de intrare potrivit pentru fiecare și îl setează doar cât timp dictezi, și doar acolo unde acest volum schimbă cu adevărat semnalul. Sunetul de pornire se aude acum în mod fiabil cu AirPods și alte căști Bluetooth, iar pictograma din bara de meniu clipește cât timp microfonul încă se conectează. Lowspeak nu mai avertizează despre un microfon mut cât timp căștile încă se conectează.
 
 Ceva nu funcționează sau lipsește? [Raportați pe GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="ru"><![CDATA[Lowspeak 1.0.6 обновляет компоненты, из которых он собран. В том, как ты им пользуешься, ничего не меняется.
+      <description sparkle:format="markdown" xml:lang="ru"><![CDATA[Lowspeak 1.0.7 подстраивается под каждый микрофон. Он подбирает подходящую громкость входа для каждого и устанавливает её только на время диктовки и только там, где эта громкость действительно меняет сигнал. Звук начала теперь надёжно слышен с AirPods и другими Bluetooth-гарнитурами, а значок в строке меню мигает, пока микрофон ещё подключается. Lowspeak больше не предупреждает о беззвучном микрофоне, пока гарнитура ещё подключается.
 
 Что-то не так или чего-то не хватает? [Сообщите на GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="sk"><![CDATA[Lowspeak 1.0.6 aktualizuje súčasti, z ktorých je zostavený. Spôsob, akým ho používaš, sa nemení.
+      <description sparkle:format="markdown" xml:lang="sk"><![CDATA[Lowspeak 1.0.7 sa prispôsobí každému mikrofónu. Naučí sa vhodnú vstupnú hlasitosť pre každý z nich a nastaví ju len počas diktovania, a len tam, kde táto hlasitosť signál naozaj mení. Zvuk spustenia teraz spoľahlivo zaznie aj so slúchadlami AirPods a ďalšími Bluetooth headsetmi a ikona na lište menu bliká, kým sa mikrofón pripája. Lowspeak už neupozorňuje na stlmený mikrofón, keď sa headset ešte pripája.
 
 Niečo nefunguje alebo chýba? [Nahláste to na GitHube](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="sl"><![CDATA[Lowspeak 1.0.6 posodablja komponente, iz katerih je zgrajen. Pri načinu uporabe se nič ne spremeni.
+      <description sparkle:format="markdown" xml:lang="sl"><![CDATA[Lowspeak 1.0.7 se prilagodi vsakemu mikrofonu. Za vsakega se nauči ustrezno vhodno glasnost in jo nastavi le med nareko, in le tam, kjer ta glasnost dejansko spremeni signal. Zvok ob začetku se zdaj zanesljivo zasliši tudi z AirPods in drugimi slušalkami Bluetooth, ikona v menijski vrstici pa utripa, dokler se mikrofon še povezuje. Lowspeak ne opozarja več na tih mikrofon, medtem ko se slušalke še povezujejo.
 
 Je kaj narobe ali kaj manjka? [Sporočite na GitHubu](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="sv"><![CDATA[Lowspeak 1.0.6 uppdaterar komponenterna som appen är byggd av. Inget ändras i hur du använder den.
+      <description sparkle:format="markdown" xml:lang="sv"><![CDATA[Lowspeak 1.0.7 anpassar sig efter varje mikrofon. Det lär sig vilken ingångsvolym som passar varje mikrofon och ställer in den bara medan du dikterar, och bara där volymen faktiskt ändrar signalen. Startljudet spelas nu tillförlitligt med AirPods och andra Bluetooth-headset, och symbolen i menyraden blinkar medan mikrofonen fortfarande ansluter. Lowspeak varnar inte längre för en tyst mikrofon medan ett headset fortfarande ansluter.
 
 Är något fel, eller saknas något? [Rapportera det på GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="th"><![CDATA[Lowspeak 1.0.6 อัปเดตส่วนประกอบที่ใช้สร้างแอปให้เป็นเวอร์ชันล่าสุด วิธีใช้งานไม่มีอะไรเปลี่ยนแปลง
+      <description sparkle:format="markdown" xml:lang="th"><![CDATA[Lowspeak 1.0.7 ปรับตัวให้เข้ากับไมโครโฟนแต่ละตัว โดยเรียนรู้ระดับเสียงขาเข้าที่เหมาะกับแต่ละตัว และตั้งค่านั้นเฉพาะตอนที่คุณกำลังพูดตามคำบอก และเฉพาะในกรณีที่ระดับเสียงนั้นเปลี่ยนสัญญาณได้จริง เสียงเริ่มต้นจะดังขึ้นอย่างเชื่อถือได้กับ AirPods และหูฟัง Bluetooth อื่นๆ แล้ว และไอคอนในแถบเมนูจะกะพริบระหว่างที่ไมโครโฟนยังเชื่อมต่ออยู่ Lowspeak จะไม่เตือนเรื่องไมโครโฟนเงียบอีกต่อไปในขณะที่หูฟังยังเชื่อมต่ออยู่
 
 มีอะไรผิดพลาดหรือขาดหายไปไหม [แจ้งบน GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose)]]></description>
-      <description sparkle:format="markdown" xml:lang="tr"><![CDATA[Lowspeak 1.0.6, yapıldığı bileşenleri güncelliyor. Kullanım şeklinde hiçbir şey değişmiyor.
+      <description sparkle:format="markdown" xml:lang="tr"><![CDATA[Lowspeak 1.0.7 her mikrofona uyum sağlıyor. Her biri için uygun giriş ses düzeyini öğreniyor ve bunu yalnızca dikte ederken ve yalnızca bu düzeyin sinyali gerçekten değiştirdiği yerde ayarlıyor. Başlangıç sesi artık AirPods ve diğer Bluetooth kulaklıklarla güvenilir şekilde duyuluyor, menü çubuğundaki simge de mikrofon hâlâ bağlanırken yanıp sönüyor. Lowspeak, kulaklık hâlâ bağlanırken artık sessiz mikrofon uyarısı vermiyor.
 
 Bir sorun ya da eksik mi var? [GitHub’da bildirin](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="uk"><![CDATA[Lowspeak 1.0.6 оновлює компоненти, з яких його зібрано. У тому, як ти ним користуєшся, нічого не змінюється.
+      <description sparkle:format="markdown" xml:lang="uk"><![CDATA[Lowspeak 1.0.7 підлаштовується під кожен мікрофон. Він визначає відповідну гучність входу для кожного й встановлює її лише під час диктування і лише там, де ця гучність справді змінює сигнал. Звук початку тепер надійно чути з AirPods та іншими Bluetooth-гарнітурами, а значок у смузі меню блимає, поки мікрофон ще підключається. Lowspeak більше не попереджає про беззвучний мікрофон, поки гарнітура ще підключається.
 
 Щось не так або чогось бракує? [Повідомте на GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="vi"><![CDATA[Lowspeak 1.0.6 cập nhật các thành phần tạo nên ứng dụng. Cách bạn sử dụng không có gì thay đổi.
+      <description sparkle:format="markdown" xml:lang="vi"><![CDATA[Lowspeak 1.0.7 tự điều chỉnh theo từng micrô. Ứng dụng học mức âm lượng đầu vào phù hợp cho từng micrô và chỉ đặt mức đó khi bạn đọc chính tả, và chỉ ở nơi mức âm lượng đó thực sự thay đổi tín hiệu. Âm thanh bắt đầu giờ phát ổn định với AirPods và các tai nghe Bluetooth khác, và biểu tượng trên thanh menu nhấp nháy khi micrô vẫn đang kết nối. Lowspeak không còn cảnh báo micrô im lặng khi tai nghe vẫn đang kết nối.
 
 Có gì sai hoặc còn thiếu? [Báo cáo trên GitHub](https://github.com/sventmueller/lowspeak/issues/new/choose).]]></description>
-      <description sparkle:format="markdown" xml:lang="zh-Hans"><![CDATA[Lowspeak 1.0.6 将构成它的组件更新到了最新版本。使用方式没有任何变化。
+      <description sparkle:format="markdown" xml:lang="zh-Hans"><![CDATA[Lowspeak 1.0.7 会根据每个麦克风进行调整。它会为每个麦克风学习合适的输入音量，只在你听写时设置，并且只在该音量确实会改变信号的情况下设置。现在使用 AirPods 和其他蓝牙耳机时也能可靠地听到开始提示音，麦克风仍在连接时菜单栏图标会闪烁。耳机仍在连接时，Lowspeak 不再提示麦克风无声。
 
 发现问题或缺少功能？[在 GitHub 上反馈](https://github.com/sventmueller/lowspeak/issues/new/choose)。]]></description>
-      <description sparkle:format="markdown" xml:lang="zh-Hant"><![CDATA[Lowspeak 1.0.6 將構成它的元件更新到最新版本。使用方式沒有任何改變。
+      <description sparkle:format="markdown" xml:lang="zh-Hant"><![CDATA[Lowspeak 1.0.7 會依據每個麥克風進行調整。它會為每個麥克風學習合適的輸入音量，只在你聽寫時設定，而且只在該音量確實會改變訊號的情況下設定。現在使用 AirPods 和其他藍牙耳機時也能可靠地聽到開始提示音，麥克風仍在連線時選單列圖像會閃爍。耳機仍在連線時，Lowspeak 不再提示麥克風無聲。
 
 發現問題或缺少功能？[在 GitHub 上回報](https://github.com/sventmueller/lowspeak/issues/new/choose)。]]></description>
-      <enclosure url="https://github.com/sventmueller/lowspeak/releases/download/v1.0.6/Lowspeak-1.0.6.dmg" sparkle:edSignature="kBFFMlWzHpZB6nb+McABC7liKODDEZfvNWfkMV5cgblxEvLroBflo3DqfmbB+DUOfOMEosA3DOtGZuQVkV/aCw==" length="7121125" type="application/octet-stream"/>
+      <enclosure url="https://github.com/sventmueller/lowspeak/releases/download/v1.0.7/Lowspeak-1.0.7.dmg" sparkle:edSignature="5/Obtq3fbO10o5FMhj1pqn7MuCqC8IvuStR2JlnPYlWha2s0RlQ7fuu/2gsqnt7omFreKmv5TrCOnCRP2OXWDA==" length="7214309" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>

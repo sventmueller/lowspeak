@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 aggiorna i componenti di cui è fatto. Non cambia nulla nel modo in cui lo usi.
+Lowspeak 1.0.7 si adatta a ogni microfono. Impara il volume di ingresso adatto a ciascuno e lo imposta solo mentre detti, e solo dove quel volume cambia davvero il segnale. Il suono di avvio ora si sente in modo affidabile con gli AirPods e le altre cuffie Bluetooth, e l'icona nella barra dei menu lampeggia finché il microfono si sta ancora collegando. Lowspeak non segnala più un microfono muto mentre le cuffie si stanno ancora collegando.

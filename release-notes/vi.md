@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 cập nhật các thành phần tạo nên ứng dụng. Cách bạn sử dụng không có gì thay đổi.
+Lowspeak 1.0.7 tự điều chỉnh theo từng micrô. Ứng dụng học mức âm lượng đầu vào phù hợp cho từng micrô và chỉ đặt mức đó khi bạn đọc chính tả, và chỉ ở nơi mức âm lượng đó thực sự thay đổi tín hiệu. Âm thanh bắt đầu giờ phát ổn định với AirPods và các tai nghe Bluetooth khác, và biểu tượng trên thanh menu nhấp nháy khi micrô vẫn đang kết nối. Lowspeak không còn cảnh báo micrô im lặng khi tai nghe vẫn đang kết nối.

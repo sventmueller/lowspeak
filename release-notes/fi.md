@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 päivittää osat, joista se on rakennettu. Sen käyttö ei muutu mitenkään.
+Lowspeak 1.0.7 mukautuu jokaiseen mikrofoniin. Se oppii kullekin mikrofonille sopivan tulovoimakkuuden ja asettaa sen vain sanelun ajaksi ja vain silloin, kun voimakkuus todella muuttaa signaalia. Aloitusääni kuuluu nyt luotettavasti AirPodsien ja muiden Bluetooth-kuulokkeiden kanssa, ja valikkorivin kuvake vilkkuu, kun mikrofoni vielä yhdistää. Lowspeak ei enää varoita mykästä mikrofonista, kun kuulokkeet vielä yhdistävät.

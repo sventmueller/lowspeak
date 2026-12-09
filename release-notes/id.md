@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 memperbarui komponen yang menyusunnya. Tidak ada yang berubah dalam cara kamu menggunakannya.
+Lowspeak 1.0.7 menyesuaikan diri dengan setiap mikrofon. Lowspeak mempelajari volume input yang cocok untuk masing-masing dan hanya menerapkannya selama kamu mendikte, dan hanya di tempat volume itu benar-benar mengubah sinyal. Suara mulai kini terdengar dengan andal di AirPods dan headset Bluetooth lainnya, dan ikon di bar menu berkedip selama mikrofon masih tersambung. Lowspeak tidak lagi memperingatkan mikrofon senyap selama headset masih tersambung.

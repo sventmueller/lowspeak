@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 ažurira komponente od kojih je izgrađen. U načinu na koji ga koristiš ništa se ne mijenja.
+Lowspeak 1.0.7 prilagođava se svakom mikrofonu. Za svaki uči odgovarajuću ulaznu glasnoću i postavlja je samo dok diktiraš, i samo ondje gdje ta glasnoća stvarno mijenja signal. Zvuk pokretanja sada se pouzdano čuje i s AirPods i drugim Bluetooth slušalicama, a ikona na traci izbornika treperi dok se mikrofon još povezuje. Lowspeak više ne upozorava na utišani mikrofon dok se slušalice još povezuju.

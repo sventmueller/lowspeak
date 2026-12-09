@@ -1,1 +1,1 @@
-Lowspeak 1.0.6 aktualizuje komponenty, z których jest zbudowany. Sposób korzystania z niego się nie zmienia.
+Lowspeak 1.0.7 dostosowuje się do każdego mikrofonu. Uczy się odpowiedniej głośności wejścia dla każdego z nich i ustawia ją tylko podczas dyktowania, i tylko tam, gdzie ta głośność rzeczywiście zmienia sygnał. Dźwięk startu jest teraz niezawodnie słyszalny w AirPods i innych słuchawkach Bluetooth, a ikona na pasku menu miga, dopóki mikrofon się łączy. Lowspeak nie ostrzega już o wyciszonym mikrofonie, gdy słuchawki wciąż się łączą.
