@@ -432,8 +432,7 @@ mod tests {
             "Copyright (c) 2023-2024 The ggml authors",
             "FluidAudio 0.17.7",
             "objc2 0.6",
-            "aws-lc-rs 1.",
-            "aws-lc-sys 0.",
+            "ring 0.17",
             "webpki-roots",
             "Community Data License Agreement",
         ] {
