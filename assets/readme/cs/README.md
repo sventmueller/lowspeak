@@ -429,7 +429,7 @@ Sestavení, testování, struktura kódu a pravidla, kterými se řídí, jsou p
 | [objc2](https://github.com/madsmtm/objc2) a jeho crates pro frameworky | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation a další systémové frameworky | MIT; Zlib, Apache-2.0 nebo MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | záznam z mikrofonu přes CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | převzorkování na 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) s rustls | 3.5 | stahování modelů | MIT nebo Apache-2.0; rustls a ring pod licencemi ISC a Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) s rustls | 3.6 | stahování modelů | MIT nebo Apache-2.0; rustls a aws-lc-rs pod licencemi ISC a Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | kontrolní součty stahovaných modelů | MIT nebo Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | klíče API ve svazku klíčů | MIT nebo Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, chyby, slovník Parakeet | MIT nebo Apache-2.0; Apache-2.0 |

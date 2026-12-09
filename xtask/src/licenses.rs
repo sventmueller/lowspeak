@@ -214,6 +214,14 @@ fn kind(text: &str) -> Option<&'static str> {
     })
 }
 
+/// Whether a file holds the full text of `license` anywhere, not only first.
+fn holds(text: &str, license: &str) -> bool {
+    let text = words(text);
+    MARKS.iter().any(|(mark, kind)| {
+        (*kind == license || (*kind == "BSD" && license.starts_with("BSD-"))) && text.contains(mark)
+    })
+}
+
 /// The names in the `authors` of a crate's manifest, without their addresses.
 fn authors(manifest: &str) -> Vec<String> {
     let Some((_, rest)) = manifest.split_once("\nauthors = [") else {
@@ -246,6 +254,7 @@ fn texts(c: &Crate, dir: &Path, mit_terms: &str) -> Result<Vec<String>> {
         .collect();
     paths.sort();
     let mut licenses = Vec::new();
+    let mut files = Vec::new();
     let mut notices = Vec::new();
     for path in paths {
         let name = path
@@ -258,8 +267,9 @@ fn texts(c: &Crate, dir: &Path, mit_terms: &str) -> Result<Vec<String>> {
         {
             let text = read(&path)?;
             if let Some(license) = kind(&text) {
-                licenses.push((license, text));
+                licenses.push((license, text.clone()));
             }
+            files.push(text);
         } else if name.starts_with("NOTICE") {
             notices.push(read(&path)?);
         }
@@ -275,7 +285,15 @@ fn texts(c: &Crate, dir: &Path, mit_terms: &str) -> Result<Vec<String>> {
                 out.push(text.clone());
             }
         }
-        if out.len() == before {
+        // AWS-LC ships one file with all its licenses, which `kind` names after the first.
+        let bundled = files.iter().find(|text| holds(text, &license));
+        if out.len() == before
+            && let Some(text) = bundled
+        {
+            if !out.iter().any(|t| words(t) == words(text)) {
+                out.push(text.clone());
+            }
+        } else if out.len() == before {
             match license.as_str() {
                 "MIT" => {
                     let named = authors(&read(&dir.join("Cargo.toml"))?);
@@ -414,7 +432,8 @@ mod tests {
             "Copyright (c) 2023-2024 The ggml authors",
             "FluidAudio 0.17.7",
             "objc2 0.6",
-            "ring 0.17",
+            "aws-lc-rs 1.",
+            "aws-lc-sys 0.",
             "webpki-roots",
             "Community Data License Agreement",
         ] {
@@ -431,6 +450,12 @@ mod tests {
         let zero = "Permission to use, copy, modify, and/or distribute this software for any purpose with or \
                     without fee is hereby granted.";
         assert_eq!(kind(zero), Some("0BSD"));
+        let bundle = format!(
+            "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n{isc}\n\nRedistribution and use in \
+             source and binary forms. Neither the name"
+        );
+        assert_eq!(kind(&bundle), Some("Apache-2.0"));
+        assert!(holds(&bundle, "ISC") && holds(&bundle, "BSD-3-Clause") && !holds(&bundle, "MIT"));
         assert_eq!(chosen("Apache-2.0 AND ISC").unwrap(), ["Apache-2.0", "ISC"]);
         assert_eq!(chosen("Apache-2.0 OR ISC OR MIT").unwrap(), ["MIT"]);
         assert_eq!(chosen("MIT/Apache-2.0").unwrap(), ["MIT"]);

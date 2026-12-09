@@ -429,7 +429,7 @@ Derleme, test, kodun yapısı ve uyduğu kurallar [docs/development.md](../../..
 | [objc2](https://github.com/madsmtm/objc2) ve çerçeve crate’leri | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation ve diğer sistem çerçeveleri | MIT; Zlib, Apache-2.0 veya MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | CoreAudio üzerinden mikrofon kaydı | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 16 kHz’e yeniden örnekleme | MIT |
-| [ureq](https://github.com/algesten/ureq), rustls ile | 3.5 | model indirmeleri | MIT veya Apache-2.0; rustls ve ring ISC ve Apache-2.0 altında |
+| [ureq](https://github.com/algesten/ureq), rustls ile | 3.6 | model indirmeleri | MIT veya Apache-2.0; rustls ve aws-lc-rs ISC ve Apache-2.0 altında |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | model indirmelerinin sağlama toplamları | MIT veya Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | anahtar zincirindeki API anahtarları | MIT veya Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, hatalar, Parakeet’in sözcük dağarcığı | MIT veya Apache-2.0; Apache-2.0 |

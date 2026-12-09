@@ -429,7 +429,7 @@ Compilarea, testarea, structura codului și regulile pe care le urmează sunt de
 | [objc2](https://github.com/madsmtm/objc2) și crate-urile sale pentru framework-uri | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation și alte framework-uri de sistem | MIT; Zlib, Apache-2.0 sau MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | captarea microfonului prin CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | reeșantionare la 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) cu rustls | 3.5 | descărcarea modelelor | MIT sau Apache-2.0; rustls și ring sub ISC și Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) cu rustls | 3.6 | descărcarea modelelor | MIT sau Apache-2.0; rustls și aws-lc-rs sub ISC și Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | sumele de control ale modelelor descărcate | MIT sau Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | cheile API în portchei | MIT sau Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, erori, vocabularul Parakeet | MIT sau Apache-2.0; Apache-2.0 |

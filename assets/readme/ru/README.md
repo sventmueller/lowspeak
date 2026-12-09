@@ -429,7 +429,7 @@ Lowspeak слышит, что вы говорите, пока удерживае
 | [objc2](https://github.com/madsmtm/objc2) и его крейты для фреймворков | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation и другие системные фреймворки | MIT; Zlib, Apache-2.0 или MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | запись с микрофона через CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | передискретизация в 16 кГц | MIT |
-| [ureq](https://github.com/algesten/ureq) с rustls | 3.5 | загрузка моделей | MIT или Apache-2.0; rustls и ring под ISC и Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) с rustls | 3.6 | загрузка моделей | MIT или Apache-2.0; rustls и aws-lc-rs под ISC и Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | контрольные суммы загружаемых моделей | MIT или Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | ключи API в связке ключей | MIT или Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, ошибки, словарь Parakeet | MIT или Apache-2.0; Apache-2.0 |

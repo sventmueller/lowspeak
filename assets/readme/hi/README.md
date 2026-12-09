@@ -429,7 +429,7 @@ Apple Silicon पर मापा गया:
 | [objc2](https://github.com/madsmtm/objc2) और उसके फ़्रेमवर्क crate | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation और दूसरे सिस्टम फ़्रेमवर्क | MIT; Zlib, Apache-2.0 या MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | CoreAudio के ज़रिए माइक्रोफ़ोन कैप्चर | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 16 kHz पर रीसैंपलिंग | MIT |
-| rustls के साथ [ureq](https://github.com/algesten/ureq) | 3.5 | मॉडल डाउनलोड | MIT या Apache-2.0; rustls और ring, ISC और Apache-2.0 के अंतर्गत |
+| rustls के साथ [ureq](https://github.com/algesten/ureq) | 3.6 | मॉडल डाउनलोड | MIT या Apache-2.0; rustls और aws-lc-rs, ISC और Apache-2.0 के अंतर्गत |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | मॉडल डाउनलोड के चेकसम | MIT या Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | कीचेन में API कुंजियाँ | MIT या Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, त्रुटियाँ, Parakeet की शब्दावली | MIT या Apache-2.0; Apache-2.0 |

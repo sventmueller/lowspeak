@@ -429,7 +429,7 @@ Izgradnja, testiranje, struktura koda i pravila koja slijedi opisani su u [docs/
 | [objc2](https://github.com/madsmtm/objc2) i njegovi crateovi za frameworke | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation i drugi sistemski frameworki | MIT; Zlib, Apache-2.0 ili MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | snimanje mikrofona putem CoreAudija | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | preuzorkovanje na 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) s rustls | 3.5 | preuzimanje modela | MIT ili Apache-2.0; rustls i ring pod ISC i Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) s rustls | 3.6 | preuzimanje modela | MIT ili Apache-2.0; rustls i aws-lc-rs pod ISC i Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | kontrolni zbrojevi preuzetih modela | MIT ili Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | API ključevi u privjesku ključeva | MIT ili Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, pogreške, vokabular Parakeeta | MIT ili Apache-2.0; Apache-2.0 |

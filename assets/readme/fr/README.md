@@ -429,7 +429,7 @@ La compilation, les tests, l’organisation du code et les règles qu’il suit 
 | [objc2](https://github.com/madsmtm/objc2) et ses crates de frameworks | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation et d’autres frameworks système | MIT ; Zlib, Apache-2.0 ou MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | capture du micro via CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | rééchantillonnage à 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) avec rustls | 3.5 | téléchargement des modèles | MIT ou Apache-2.0 ; rustls et ring sous ISC et Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) avec rustls | 3.6 | téléchargement des modèles | MIT ou Apache-2.0 ; rustls et aws-lc-rs sous ISC et Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | sommes de contrôle des modèles téléchargés | MIT ou Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | clés API dans le trousseau | MIT ou Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, erreurs, le vocabulaire de Parakeet | MIT ou Apache-2.0 ; Apache-2.0 |
