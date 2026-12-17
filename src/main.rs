@@ -4,9 +4,7 @@ use objc2::{MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate, NSWorkspace,
 };
-use objc2_application_services::{
-    AXIsProcessTrusted, AXIsProcessTrustedWithOptions, kAXTrustedCheckOptionPrompt,
-};
+use objc2_application_services::{AXIsProcessTrustedWithOptions, kAXTrustedCheckOptionPrompt};
 use objc2_core_foundation::CFDictionary;
 use objc2_foundation::{
     MainThreadMarker, NSBundle, NSDictionary, NSNotification, NSNumber, NSObject, NSObjectProtocol,
@@ -57,8 +55,7 @@ fn another_instance_running() -> bool {
 
 /// Shows the system prompt that leads to the Accessibility settings.
 fn prompt_for_accessibility() {
-    // SAFETY: plain permission query.
-    if unsafe { AXIsProcessTrusted() } {
+    if lowspeak::util::accessibility::trusted() {
         return;
     }
     // SAFETY: framework constant; CFString and NSString are toll-free bridged.

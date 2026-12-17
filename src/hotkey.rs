@@ -8,7 +8,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use block2::RcBlock;
-use objc2_application_services::AXIsProcessTrusted;
 use objc2_core_foundation::{
     CFAbsoluteTimeGetCurrent, CFMachPort, CFRetained, CFRunLoop, CFRunLoopRunResult,
     CFRunLoopTimer, kCFRunLoopCommonModes, kCFRunLoopDefaultMode,
@@ -212,8 +211,7 @@ fn create_tap_until_cancelled(inner: &Arc<Inner>) -> Option<CFRetained<CFMachPor
                 inner.log(format!("[Hotkey] Event tap created on attempt {attempt}"));
                 return Some(tap);
             }
-            // SAFETY: plain permission query.
-            let trusted = unsafe { AXIsProcessTrusted() };
+            let trusted = crate::util::accessibility::trusted();
             inner.log(format!(
                 "[Hotkey] Attempt {attempt}/{MAX_TAP_RETRIES} failed, AXTrusted={trusted}"
             ));
@@ -241,10 +239,10 @@ fn install(inner: &Inner, tap: &CFRetained<CFMachPort>, run_loop: &CFRetained<CF
 }
 
 fn run_tap_loop(inner: Arc<Inner>) {
-    // SAFETY: plain permission query.
-    inner.log(format!("[Hotkey] AXIsProcessTrusted: {}", unsafe {
-        AXIsProcessTrusted()
-    }));
+    inner.log(format!(
+        "[Hotkey] AXIsProcessTrusted: {}",
+        crate::util::accessibility::trusted()
+    ));
     let Some(tap) = create_tap_until_cancelled(&inner) else {
         return;
     };

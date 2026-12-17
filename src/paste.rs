@@ -11,7 +11,6 @@ use objc2_app_kit::{
     NSPasteboard, NSPasteboardItem, NSPasteboardItemDataProvider, NSPasteboardType,
     NSPasteboardTypeString, NSPasteboardWriting, NSWorkspace,
 };
-use objc2_application_services::AXIsProcessTrusted;
 use objc2_core_foundation::CFRetained;
 use objc2_core_graphics::{CGEvent, CGEventFlags, CGEventTapLocation};
 use objc2_foundation::{NSArray, NSData, NSObject, NSObjectProtocol, NSString};
@@ -251,8 +250,7 @@ fn command_v() -> Option<[CFRetained<CGEvent>; 2]> {
 /// holds its previous content again, and only for `Pasted::Yes`: a paste before that would save
 /// this text as the content to restore.
 pub fn paste(text: &str, target: Option<i32>, restored: impl FnOnce() + 'static) -> Pasted {
-    // SAFETY: plain permission query.
-    if !unsafe { AXIsProcessTrusted() } {
+    if !crate::util::accessibility::trusted() {
         copy(text);
         flog!(
             filelog::APP,

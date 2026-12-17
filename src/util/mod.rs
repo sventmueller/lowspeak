@@ -1,5 +1,6 @@
 #[macro_use]
 pub mod filelog;
+pub mod accessibility;
 pub mod crash;
 pub mod http;
 pub mod main_thread;
