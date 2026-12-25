@@ -576,7 +576,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lowspeak"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anyhow",
  "block2",
@@ -2064,7 +2064,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anyhow",
 ]
