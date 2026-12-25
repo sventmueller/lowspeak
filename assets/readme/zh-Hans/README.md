@@ -429,11 +429,11 @@ Lowspeak 会在你按住 fn 时听到你说的话，能向任何 App 输入内�
 | [objc2](https://github.com/madsmtm/objc2) 及其框架 crate | 0.6 / 0.3 | AppKit、CoreML、CoreAudio、AVFoundation 和其他系统框架 | MIT；Zlib、Apache-2.0 或 MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | 通过 CoreAudio 采集麦克风音频 | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | 重采样为 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq)（使用 rustls） | 3.5 | 下载模型 | MIT 或 Apache-2.0；rustls 和 ring 采用 ISC 和 Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq)（使用 rustls） | 3.6 | 下载模型 | MIT 或 Apache-2.0；rustls 和 ring 采用 ISC 和 Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | 所下载模型的校验和 | MIT 或 Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | 钥匙串中的 API 密钥 | MIT 或 Apache-2.0 |
 | [serde](https://serde.rs)、serde_json、anyhow、unicode-general-category | 1 | JSON、错误处理、Parakeet 的词表 | MIT 或 Apache-2.0；Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | 通过磁盘映像安装的 App 的更新 | MIT，部分采用 BSD 和 zlib 许可证 |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | 通过磁盘映像安装的 App 的更新 | MIT，部分采用 BSD 和 zlib 许可证 |
 
 App 内所有组件的许可证文本都随 App 一起提供，位于 `Contents/Resources/Acknowledgements.txt`。
 

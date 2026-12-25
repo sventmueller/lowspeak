@@ -429,11 +429,11 @@ Cách build, kiểm thử, cấu trúc mã nguồn và các quy tắc mà mã tu
 | [objc2](https://github.com/madsmtm/objc2) và các crate framework của nó | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation và các framework hệ thống khác | MIT; Zlib, Apache-2.0 hoặc MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | thu âm từ micrô qua CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | lấy mẫu lại về 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) với rustls | 3.5 | tải về mô hình | MIT hoặc Apache-2.0; rustls và ring theo ISC và Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) với rustls | 3.6 | tải về mô hình | MIT hoặc Apache-2.0; rustls và ring theo ISC và Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | kiểm tra tổng của các mô hình tải về | MIT hoặc Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | khóa API trong chuỗi khóa | MIT hoặc Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, lỗi, bộ từ vựng của Parakeet | MIT hoặc Apache-2.0; Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | cập nhật cho ứng dụng cài từ ảnh đĩa | MIT, một phần theo giấy phép BSD và zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | cập nhật cho ứng dụng cài từ ảnh đĩa | MIT, một phần theo giấy phép BSD và zlib |
 
 Văn bản giấy phép của mọi thành phần bên trong ứng dụng được kèm theo ứng dụng dưới dạng `Contents/Resources/Acknowledgements.txt`.
 

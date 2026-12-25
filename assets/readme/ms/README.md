@@ -429,11 +429,11 @@ Cara membina, menguji, struktur kod dan peraturan yang dipatuhinya diterangkan d
 | [objc2](https://github.com/madsmtm/objc2) dan crate rangka kerjanya | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation dan rangka kerja sistem yang lain | MIT; Zlib, Apache-2.0 atau MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | tangkapan mikrofon melalui CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | pensampelan semula kepada 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) dengan rustls | 3.5 | muat turun model | MIT atau Apache-2.0; rustls dan ring di bawah ISC dan Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) dengan rustls | 3.6 | muat turun model | MIT atau Apache-2.0; rustls dan ring di bawah ISC dan Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | hasil tambah semak muat turun model | MIT atau Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | kunci API dalam rantai kunci | MIT atau Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, ralat, kosa kata Parakeet | MIT atau Apache-2.0; Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | kemas kini app daripada imej cakera | MIT, dengan bahagian di bawah lesen BSD dan zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | kemas kini app daripada imej cakera | MIT, dengan bahagian di bawah lesen BSD dan zlib |
 
 Teks lesen bagi semua yang ada di dalam app disertakan bersamanya sebagai `Contents/Resources/Acknowledgements.txt`.
 

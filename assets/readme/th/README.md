@@ -429,11 +429,11 @@ Lowspeak ได้ยินสิ่งที่คุณพูดขณะก�
 | [objc2](https://github.com/madsmtm/objc2) และ crate ของเฟรมเวิร์ก | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation และเฟรมเวิร์กระบบอื่นๆ | MIT; Zlib, Apache-2.0 หรือ MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | การรับเสียงจากไมโครโฟนผ่าน CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | การแปลงอัตราสุ่มตัวอย่างเป็น 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) พร้อม rustls | 3.5 | การดาวน์โหลดโมเดล | MIT หรือ Apache-2.0; rustls และ ring ภายใต้ ISC และ Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) พร้อม rustls | 3.6 | การดาวน์โหลดโมเดล | MIT หรือ Apache-2.0; rustls และ ring ภายใต้ ISC และ Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | เช็คซัมของโมเดลที่ดาวน์โหลด | MIT หรือ Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | คีย์ API ในพวงกุญแจ | MIT หรือ Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON ข้อผิดพลาด และคำศัพท์ของ Parakeet | MIT หรือ Apache-2.0; Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | การอัปเดตแอปจากดิสก์อิมเมจ | MIT โดยบางส่วนอยู่ภายใต้สัญญาอนุญาต BSD และ zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | การอัปเดตแอปจากดิสก์อิมเมจ | MIT โดยบางส่วนอยู่ภายใต้สัญญาอนุญาต BSD และ zlib |
 
 ข้อความสัญญาอนุญาตของทุกอย่างภายในแอปรวมอยู่ในแอปในชื่อ `Contents/Resources/Acknowledgements.txt`
 

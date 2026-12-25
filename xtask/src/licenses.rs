@@ -421,7 +421,7 @@ mod tests {
         assert!(
             bundled
                 .unwrap()
-                .contains("\n## Sparkle 2.10.1\n\nCopyright (c) 2006-2013 Andy Matuschak.")
+                .contains("\n## Sparkle 2.11.1\n\nCopyright (c) 2006-2013 Andy Matuschak.")
         );
         let text = acknowledgements(None).unwrap();
         assert!(!text.contains("Sparkle"));

@@ -8,9 +8,9 @@ use anyhow::{Result, bail, ensure};
 use crate::*;
 
 /// Sparkle's GitHub release, pinned by the checksum of its archive.
-pub(crate) const SPARKLE_VERSION: &str = "2.10.1";
+pub(crate) const SPARKLE_VERSION: &str = "2.11.1";
 
-const SPARKLE_SHA256: &str = "1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27";
+const SPARKLE_SHA256: &str = "d1ab0b72bb04127d1bc3c530a65521a69399149c772d18937e4b5a18a73ade98";
 
 /// Public half of the EdDSA key that signs updates, Splat's as well: Sparkle's `generate_keys` keeps the private half
 /// in the login keychain, and installed copies accept only updates signed with it, so losing it ends their updates.

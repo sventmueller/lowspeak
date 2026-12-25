@@ -429,11 +429,11 @@ La compilació, les proves, l’estructura del codi i les regles que segueix es 
 | [objc2](https://github.com/madsmtm/objc2) i els seus crates de frameworks | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation i altres frameworks del sistema | MIT; Zlib, Apache-2.0 o MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | captura del micròfon mitjançant CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | remostreig a 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) amb rustls | 3.5 | descàrrega de models | MIT o Apache-2.0; rustls i ring sota ISC i Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) amb rustls | 3.6 | descàrrega de models | MIT o Apache-2.0; rustls i ring sota ISC i Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | sumes de verificació de les descàrregues de models | MIT o Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | claus d’API al clauer | MIT o Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, errors, el vocabulari de Parakeet | MIT o Apache-2.0; Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | actualitzacions de l’app de la imatge de disc | MIT, amb parts sota llicències BSD i zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | actualitzacions de l’app de la imatge de disc | MIT, amb parts sota llicències BSD i zlib |
 
 Els textos de llicència de tot el que conté l’app s’hi inclouen com a `Contents/Resources/Acknowledgements.txt`.
 

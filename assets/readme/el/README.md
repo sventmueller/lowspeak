@@ -429,11 +429,11 @@ make deploy
 | [objc2](https://github.com/madsmtm/objc2) και τα crates πλαισίων του | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation και άλλα πλαίσια του συστήματος | MIT· Zlib, Apache-2.0 ή MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | λήψη ήχου από το μικρόφωνο μέσω CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | επαναδειγματοληψία στα 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) με rustls | 3.5 | λήψεις μοντέλων | MIT ή Apache-2.0· rustls και ring υπό ISC και Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) με rustls | 3.6 | λήψεις μοντέλων | MIT ή Apache-2.0· rustls και ring υπό ISC και Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | αθροίσματα ελέγχου των λήψεων μοντέλων | MIT ή Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | κλειδιά API στην κλειδοθήκη | MIT ή Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, σφάλματα, το λεξιλόγιο του Parakeet | MIT ή Apache-2.0· Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | ενημερώσεις της εφαρμογής από την εικόνα δίσκου | MIT, με τμήματα υπό άδειες BSD και zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | ενημερώσεις της εφαρμογής από την εικόνα δίσκου | MIT, με τμήματα υπό άδειες BSD και zlib |
 
 Τα κείμενα των αδειών για όλα όσα περιέχει η εφαρμογή συνοδεύουν την εφαρμογή ως `Contents/Resources/Acknowledgements.txt`.
 

@@ -1,5 +1,7 @@
+use std::sync::Arc;
 use std::time::Duration;
 
+use rustls::crypto::ring;
 use ureq::Agent;
 use ureq::tls::{RootCerts, TlsConfig};
 
@@ -7,11 +9,16 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Agent that trusts the system keychain's certificates and returns error statuses as responses.
 /// `per_read` bounds every wait for data, so a stalled transfer fails instead of blocking forever.
+#[allow(
+    deprecated,
+    reason = "rustls prefers aws-lc-rs, which Dango does not admit; Lowspeak only downloads public models"
+)]
 pub fn agent(global: Option<Duration>, per_read: Duration) -> Agent {
     Agent::config_builder()
         .tls_config(
             TlsConfig::builder()
                 .root_certs(RootCerts::PlatformVerifier)
+                .unversioned_rustls_crypto_provider(Arc::new(ring::default_provider()))
                 .build(),
         )
         .timeout_global(global)

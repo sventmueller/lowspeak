@@ -429,11 +429,11 @@ Kompilacja, testowanie, struktura kodu i zasady, których przestrzega, są opisa
 | [objc2](https://github.com/madsmtm/objc2) i jego crate'y frameworków | 0.6 / 0.3 | AppKit, CoreML, CoreAudio, AVFoundation i inne frameworki systemowe | MIT; Zlib, Apache-2.0 lub MIT |
 | [cpal](https://github.com/RustAudio/cpal) | 0.18 | przechwytywanie dźwięku z mikrofonu przez CoreAudio | Apache-2.0 |
 | [rubato](https://github.com/HEnquist/rubato) | 5 | przepróbkowanie do 16 kHz | MIT |
-| [ureq](https://github.com/algesten/ureq) z rustls | 3.5 | pobieranie modeli | MIT lub Apache-2.0; rustls i ring na licencjach ISC i Apache-2.0 |
+| [ureq](https://github.com/algesten/ureq) z rustls | 3.6 | pobieranie modeli | MIT lub Apache-2.0; rustls i ring na licencjach ISC i Apache-2.0 |
 | [sha1, sha2](https://github.com/RustCrypto/hashes) | 0.11 | sumy kontrolne pobieranych modeli | MIT lub Apache-2.0 |
 | [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7 | klucze API w pęku kluczy | MIT lub Apache-2.0 |
 | [serde](https://serde.rs), serde_json, anyhow, unicode-general-category | 1 | JSON, błędy, słownik Parakeet | MIT lub Apache-2.0; Apache-2.0 |
-| [Sparkle](https://sparkle-project.org) | 2.10.1 | uaktualnienia aplikacji z obrazu dysku | MIT, z częściami na licencjach BSD i zlib |
+| [Sparkle](https://sparkle-project.org) | 2.11.1 | uaktualnienia aplikacji z obrazu dysku | MIT, z częściami na licencjach BSD i zlib |
 
 Teksty licencji wszystkiego, co zawiera aplikacja, są do niej dołączone jako `Contents/Resources/Acknowledgements.txt`.
 
