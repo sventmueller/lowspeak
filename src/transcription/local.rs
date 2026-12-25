@@ -202,7 +202,14 @@ impl LocalTranscriber {
 struct Slot {
     model: LocalModel,
     engine: Box<dyn LoadedModel>,
-    warm: bool,
+    readiness: Readiness,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Readiness {
+    /// Its first run still compiles for the GPU or the Neural Engine.
+    Cold,
+    Warm,
 }
 
 struct Actor<L> {
@@ -232,7 +239,7 @@ impl<L: ModelLoader> Actor<L> {
                 } => {
                     let result = self.guarded(|actor| {
                         let slot = actor.ensure_loaded(model)?;
-                        slot.warm = true;
+                        slot.readiness = Readiness::Warm;
                         slot.engine
                             .transcribe(&samples, language, prompt.as_deref())
                             .map_err(TranscriptionError::Engine)
@@ -253,9 +260,9 @@ impl<L: ModelLoader> Actor<L> {
 
     fn preload(&mut self, model: LocalModel) -> Result<(), TranscriptionError> {
         let slot = self.ensure_loaded(model)?;
-        if !slot.warm {
+        if slot.readiness == Readiness::Cold {
             slot.engine.warm_up();
-            slot.warm = true;
+            slot.readiness = Readiness::Warm;
         }
         Ok(())
     }
@@ -278,7 +285,7 @@ impl<L: ModelLoader> Actor<L> {
                 Slot {
                     model,
                     engine,
-                    warm: false,
+                    readiness: Readiness::Cold,
                 }
             }
         };

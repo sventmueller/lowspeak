@@ -2,7 +2,7 @@
 
 use std::fmt;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -14,7 +14,6 @@ use objc2_av_foundation::{
     AVAuthorizationStatus, AVCaptureDevice, AVCaptureMicrophoneMode, AVMediaTypeAudio,
 };
 
-use super::SAMPLE_RATE;
 use super::input_volume::Applied;
 use super::preprocess::{resample, rms};
 use super::profile::{self, Profile};
@@ -168,27 +167,61 @@ impl SampleBuffer {
     }
 }
 
+#[derive(Default)]
 pub struct Recorder {
-    stream: Option<cpal::Stream>,
-    buffer: Option<Arc<SampleBuffer>>,
-    live_watch: Option<LiveWatch>,
-    device_rate: u32,
+    running: Option<Running>,
+}
+
+/// Dropped in this order: the capture ends before the input volume is restored.
+struct Running {
+    stream: cpal::Stream,
+    live_watch: LiveWatch,
     volume: Option<Applied>,
+    buffer: Arc<SampleBuffer>,
+    sample_rate: u32,
     /// The microphone's UID and what Lowspeak knows about it.
     profile: Option<(String, Profile)>,
-    channels: Option<Channels>,
+    channels: Channels,
 }
 
 /// Called at most once per recording, from a background thread, soon after the first real sound
 /// arrives; not called if the recording ends first.
 pub type OnLive = Box<dyn Fn() + Send + Sync>;
 
-/// The audio thread only raises `live`; a watcher thread runs the [`OnLive`] callback, whose work
+/// The audio thread only marks the sound; a watcher thread runs the [`OnLive`] callback, whose work
 /// (the app dispatches to the main thread) would allocate on the real-time thread.
 #[derive(Default)]
-struct LiveSignal {
-    live: AtomicBool,
-    stopped: AtomicBool,
+struct LiveSignal(AtomicU8);
+
+/// How far a recording is on its way to its first sound; `Ended` is final.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Listening {
+    Waiting,
+    Live,
+    Ended,
+}
+
+impl LiveSignal {
+    fn state(&self) -> Listening {
+        match self.0.load(Ordering::Acquire) {
+            0 => Listening::Waiting,
+            1 => Listening::Live,
+            _ => Listening::Ended,
+        }
+    }
+
+    fn sound(&self) {
+        let _ = self.0.compare_exchange(
+            Listening::Waiting as u8,
+            Listening::Live as u8,
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        );
+    }
+
+    fn end(&self) {
+        self.0.store(Listening::Ended as u8, Ordering::Release);
+    }
 }
 
 /// Owns the watcher of one recording and ends it when dropped.
@@ -202,7 +235,7 @@ impl LiveWatch {
 
 impl Drop for LiveWatch {
     fn drop(&mut self) {
-        self.0.stopped.store(true, Ordering::Release);
+        self.0.end();
     }
 }
 
@@ -212,14 +245,12 @@ fn watch_live(on_live: OnLive) -> std::io::Result<LiveWatch> {
     std::thread::Builder::new()
         .name("microphone-live".to_owned())
         .spawn(move || {
-            while !watched.live.load(Ordering::Acquire) {
-                if watched.stopped.load(Ordering::Acquire) {
-                    return;
+            loop {
+                match watched.state() {
+                    Listening::Waiting => std::thread::sleep(LIVE_POLL_INTERVAL),
+                    Listening::Live => return on_live(),
+                    Listening::Ended => return,
                 }
-                std::thread::sleep(LIVE_POLL_INTERVAL);
-            }
-            if !watched.stopped.load(Ordering::Acquire) {
-                on_live();
             }
         })?;
     Ok(LiveWatch(signal))
@@ -337,7 +368,7 @@ where
             });
             buffer.append(mono.inspect(|&sample| {
                 if live.sample(sample) {
-                    signal.live.store(true, Ordering::Release);
+                    signal.sound();
                 }
             }));
             for (total, &sum) in energy.iter().zip(&sums) {
@@ -391,15 +422,7 @@ fn device_error(what: &str, error: impl fmt::Display) -> StartError {
 
 impl Recorder {
     pub fn new() -> Self {
-        Self {
-            stream: None,
-            buffer: None,
-            live_watch: None,
-            device_rate: SAMPLE_RATE,
-            volume: None,
-            profile: None,
-            channels: None,
-        }
+        Self::default()
     }
 
     /// Starts capture from `microphone` (a device id, `None` for the system default) with room
@@ -410,6 +433,9 @@ impl Recorder {
         max_duration: Duration,
         on_live: OnLive,
     ) -> Result<(), StartError> {
+        if self.running.take().is_some() {
+            flog!(filelog::AUDIO, "Stopping previous stream before restart");
+        }
         let permitted = mic_permission_granted();
         flog!(
             filelog::AUDIO,
@@ -418,11 +444,6 @@ impl Recorder {
         if !permitted {
             return Err(StartError::PermissionDenied);
         }
-        if self.stream.take().is_some() {
-            flog!(filelog::AUDIO, "Stopping previous stream before restart");
-        }
-        self.live_watch = None;
-        self.volume = None;
 
         let device = input_device(microphone).ok_or(StartError::NoMicrophone)?;
         let supported = device
@@ -476,20 +497,22 @@ impl Recorder {
         stream
             .play()
             .map_err(|error| device_error("Starting the microphone", error))?;
-        self.device_rate = config.sample_rate;
-        self.volume = volume;
-        self.profile = uid.map(|uid| (uid, known));
-        self.channels = Some(channels);
-        self.buffer = Some(buffer);
-        self.live_watch = Some(live_watch);
-        self.stream = Some(stream);
+        self.running = Some(Running {
+            stream,
+            live_watch,
+            volume,
+            buffer,
+            sample_rate: config.sample_rate,
+            profile: uid.map(|uid| (uid, known)),
+            channels,
+        });
         flog!(filelog::AUDIO, "Recording started");
         Ok(())
     }
 
     /// RMS of everything captured so far, for the silent-microphone warning.
     pub fn level(&self) -> Option<f32> {
-        let buffer = self.buffer.as_ref()?;
+        let buffer = &self.running.as_ref()?.buffer;
         let count = buffer.len();
         (count > 0).then(|| {
             let sum = buffer
@@ -509,30 +532,38 @@ impl Recorder {
                 AVCaptureDevice::preferredMicrophoneMode(),
             )
         };
-        drop(self.stream.take());
-        self.live_watch = None;
-        let used = self.volume.take().map(|applied| applied.used());
         Captured {
-            buffer: self.buffer.take(),
-            sample_rate: self.device_rate,
             mic_modes: (mode_name(active_mode), mode_name(chosen_mode)),
-            profile: self.profile.take(),
-            used,
-            energy: self
-                .channels
-                .take()
-                .map(|channels| channels.energy())
-                .unwrap_or_default(),
+            recorded: self.running.take().map(Running::end),
+        }
+    }
+}
+
+impl Running {
+    fn end(self) -> RecordedAudio {
+        drop(self.stream);
+        drop(self.live_watch);
+        RecordedAudio {
+            used: self.volume.map(|applied| applied.used()),
+            buffer: self.buffer,
+            sample_rate: self.sample_rate,
+            profile: self.profile,
+            energy: self.channels.energy(),
         }
     }
 }
 
 /// A finished recording; reading and resampling it happens off the main thread.
 pub struct Captured {
-    buffer: Option<Arc<SampleBuffer>>,
-    sample_rate: u32,
     /// Active and chosen Mic Mode, for the log.
     mic_modes: (&'static str, &'static str),
+    /// `None` if no recording ran.
+    recorded: Option<RecordedAudio>,
+}
+
+struct RecordedAudio {
+    buffer: Arc<SampleBuffer>,
+    sample_rate: u32,
     profile: Option<(String, Profile)>,
     /// The input volume it was recorded at, if Lowspeak set one.
     used: Option<f32>,
@@ -542,16 +573,12 @@ pub struct Captured {
 impl Captured {
     /// 16 kHz mono, as every transcription backend expects.
     pub fn into_16k(self) -> Result<Vec<f32>> {
-        let samples: Vec<f32> = self
-            .buffer
-            .as_ref()
-            .map(|buffer| buffer.samples().collect())
-            .unwrap_or_default();
-        if self
-            .buffer
-            .as_ref()
-            .is_some_and(|buffer| buffer.overflowed.load(Ordering::Relaxed))
-        {
+        let Some(recorded) = self.recorded else {
+            flog!(filelog::AUDIO, "Stopped without a recording");
+            return Ok(Vec::new());
+        };
+        let samples: Vec<f32> = recorded.buffer.samples().collect();
+        if recorded.buffer.overflowed.load(Ordering::Relaxed) {
             flog!(
                 filelog::AUDIO,
                 "Recording exceeded its buffer; later audio was dropped"
@@ -561,21 +588,21 @@ impl Captured {
         let peak = samples
             .iter()
             .fold(0.0f32, |peak, sample| peak.max(sample.abs()));
-        let measured = profile::measure(&samples, self.sample_rate);
+        let measured = profile::measure(&samples, recorded.sample_rate);
         flog!(
             filelog::AUDIO,
             "Recording stopped ({} samples, {:.1}s at {} Hz, RMS {:.4}, peak {peak:.3}, speech {}, clipping {}, mic mode {active} (chosen: {chosen}))",
             samples.len(),
-            samples.len() as f64 / f64::from(self.sample_rate),
-            self.sample_rate,
+            samples.len() as f64 / f64::from(recorded.sample_rate),
+            recorded.sample_rate,
             rms(&samples),
             measured
                 .speech_db
                 .map_or_else(|| "none".to_owned(), |db| format!("{db:.1} dBFS")),
             measured.clipping,
         );
-        if let Some((uid, mut known)) = self.profile {
-            let learned = known.learn(self.used, measured, &self.energy);
+        if let Some((uid, mut known)) = recorded.profile {
+            let learned = known.learn(recorded.used, measured, &recorded.energy);
             let restored = known.restore.take().is_some();
             if learned || restored {
                 settings::set_device_profile(&uid, &known);
@@ -584,13 +611,7 @@ impl Captured {
                 flog!(filelog::AUDIO, "Microphone profile learned: {known:?}");
             }
         }
-        resample(&samples, self.sample_rate)
-    }
-}
-
-impl Default for Recorder {
-    fn default() -> Self {
-        Self::new()
+        resample(&samples, recorded.sample_rate)
     }
 }
 
@@ -656,7 +677,7 @@ mod tests {
             receiver.recv_timeout(LIVE_POLL_INTERVAL * 5),
             Err(RecvTimeoutError::Timeout)
         );
-        watch.signal().live.store(true, Ordering::Release);
+        watch.signal().sound();
         let thread = receiver.recv_timeout(Duration::from_secs(5)).unwrap();
         assert_eq!(thread.as_deref(), Some("microphone-live"));
         assert_eq!(
@@ -672,7 +693,7 @@ mod tests {
         let watch = watch_live(Box::new(move || sender.send(()).unwrap())).unwrap();
         let signal = watch.signal();
         drop(watch);
-        signal.live.store(true, Ordering::Release);
+        signal.sound();
         // The watcher returns without calling back and drops the sender with the callback.
         assert_eq!(
             receiver.recv_timeout(Duration::from_secs(5)),

@@ -79,7 +79,8 @@ pub struct App {
     background: Arc<dyn Background>,
     /// Dictations on their way from the stop of their recording to the paste.
     destinations: HashMap<u64, Destination>,
-    download_cancel: Option<Arc<AtomicBool>>,
+    /// Set when the app quits, which ends a running download.
+    quitting: Arc<AtomicBool>,
     /// A refresh of the microphones and the login item runs.
     refreshing: bool,
 }
@@ -235,7 +236,7 @@ pub fn start(mtm: MainThreadMarker, platform: Box<dyn Platform>, launch: Launch)
         platform: Rc::from(platform),
         background,
         destinations: HashMap::new(),
-        download_cancel: None,
+        quitting: Arc::new(AtomicBool::new(false)),
         refreshing: false,
     };
     app.update(State::launch);
@@ -269,9 +270,7 @@ pub fn shutdown() {
     crate::transcription::shutdown();
     let released = APP.with(|cell| match cell.try_borrow_mut() {
         Ok(mut app) => app.as_mut().is_none_or(|app| {
-            if let Some(cancel) = &app.download_cancel {
-                cancel.store(true, Ordering::Relaxed);
-            }
+            app.quitting.store(true, Ordering::Relaxed);
             app.platform.shut_down()
         }),
         Err(_) => false,
@@ -383,7 +382,7 @@ fn menu_needs_update(menu: &NSMenu) {
 impl App {
     fn snapshot(&self) -> Snapshot {
         Snapshot {
-            updates: updates::menu(),
+            updates: updates::menu(self.ui.update_waits()),
             ..self.state.snapshot()
         }
     }
@@ -442,7 +441,6 @@ impl App {
             Effect::Schedule(timer, delay) => {
                 dispatch_after(delay, move |app| app.update(|state| state.timer(timer)));
             }
-            Effect::ResetHotkey => self.platform.reset_hotkey(),
             Effect::WarmUp(provider) => self.platform.warm_up(provider),
             Effect::PlayStartSound => self.platform.play_start_sound(),
             Effect::Paste { recording, text } => {
@@ -450,14 +448,14 @@ impl App {
                 let pasted = self.platform.paste(
                     &text,
                     destination.as_ref().and_then(|destination| destination.app),
-                    Box::new(|| update(State::clipboard_restored)),
+                    Box::new(move || update(move |state| state.clipboard_restored(recording))),
                 );
                 if matches!(pasted, Pasted::Yes)
                     && let Some(destination) = destination
                 {
                     destination.log_paste(recording);
                 }
-                self.state.pasted(pasted);
+                self.state.pasted(recording, pasted);
             }
             Effect::Copy(text) => self.platform.copy(&text),
             Effect::Notify { title, body } => self.platform.notify(title, &body),
@@ -589,8 +587,7 @@ impl App {
     }
 
     fn download(&mut self, model: LocalModel) {
-        let cancel = Arc::new(AtomicBool::new(false));
-        self.download_cancel = Some(Arc::clone(&cancel));
+        let cancel = Arc::clone(&self.quitting);
         let background = Arc::clone(&self.background);
         spawn_guarded(
             "lowspeak.download",
@@ -609,7 +606,6 @@ impl App {
     }
 
     fn download_finished(&mut self, model: LocalModel, result: anyhow::Result<()>) {
-        self.download_cancel = None;
         let end = match result {
             Ok(()) => DownloadEnd::Done,
             Err(error) if error.downcast_ref::<Cancelled>().is_some() => DownloadEnd::Cancelled,

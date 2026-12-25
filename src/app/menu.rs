@@ -210,14 +210,23 @@ fn checkmark(on: bool) -> NSControlStateValue {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Pulse {
+    /// The icon does not blink.
+    Steady,
+    Visible,
+    Hidden,
+}
+
 pub struct StatusUi {
     mtm: MainThreadMarker,
     item: Retained<NSStatusItem>,
     target: Retained<MenuTarget>,
     icons: Icons,
     shown: Option<Look>,
+    /// Counts the pulses, so that the timer of an ended one stops.
     pulse_generation: u64,
-    pulse_visible: bool,
+    pulse: Pulse,
     update_waiting: bool,
 }
 
@@ -245,7 +254,7 @@ impl StatusUi {
             },
             shown: None,
             pulse_generation: 0,
-            pulse_visible: true,
+            pulse: Pulse::Steady,
             update_waiting: false,
         };
         ui.show(Status::Idle, false, None);
@@ -263,15 +272,17 @@ impl StatusUi {
         if self.shown.as_ref() == Some(&look) {
             return None;
         }
-        let was_pulsing = self.shown.as_ref().is_some_and(|shown| shown.icon.blinks());
-        let pulsing = look.icon.blinks();
+        let blinks = look.icon.blinks();
+        let starts = blinks && self.pulse == Pulse::Steady;
         self.shown = Some(look);
-        if pulsing != was_pulsing {
+        if starts {
             self.pulse_generation += 1;
-            self.pulse_visible = true;
+            self.pulse = Pulse::Visible;
+        } else if !blinks {
+            self.pulse = Pulse::Steady;
         }
         self.draw();
-        (pulsing && !was_pulsing).then_some(self.pulse_generation)
+        starts.then_some(self.pulse_generation)
     }
 
     /// Returns whether to call it again after `PULSE_INTERVAL`.
@@ -279,7 +290,11 @@ impl StatusUi {
         if generation != self.pulse_generation {
             return false;
         }
-        self.pulse_visible = !self.pulse_visible;
+        self.pulse = match self.pulse {
+            Pulse::Steady => return false,
+            Pulse::Visible => Pulse::Hidden,
+            Pulse::Hidden => Pulse::Visible,
+        };
         self.draw();
         true
     }
@@ -288,6 +303,10 @@ impl StatusUi {
     pub fn show_update(&mut self, waiting: bool) {
         self.update_waiting = waiting;
         self.draw();
+    }
+
+    pub fn update_waits(&self) -> bool {
+        self.update_waiting
     }
 
     fn draw(&self) {
@@ -300,13 +319,10 @@ impl StatusUi {
             &self.icons.idle
         };
         let image = match look.icon {
-            Icon::Idle => idle,
-            Icon::Recording => &self.icons.recording,
+            _ if self.pulse == Pulse::Hidden => &self.icons.blank,
+            Icon::Idle | Icon::Pulsing => idle,
+            Icon::Recording | Icon::Connecting => &self.icons.recording,
             Icon::HandsFree => &self.icons.hands_free,
-            Icon::Pulsing if self.pulse_visible => idle,
-            Icon::Pulsing => &self.icons.blank,
-            Icon::Connecting if self.pulse_visible => &self.icons.recording,
-            Icon::Connecting => &self.icons.blank,
         };
         button.setImage(Some(image));
         button.setTitle(&NSString::from_str(&look.title));

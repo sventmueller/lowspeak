@@ -3,7 +3,7 @@
 //! key or network.
 
 use std::sync::mpsc::{self, Receiver};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
 use lowspeak::audio::recorder::{OnLive, StartError};
@@ -32,6 +32,8 @@ struct FakeMic {
     /// The samples of the next stop: first the transcription's delay in ms, then the number of its text.
     next: Mutex<Vec<f32>>,
     stops: Mutex<usize>,
+    /// What the recorder was told, in order.
+    calls: Mutex<Vec<&'static str>>,
 }
 
 impl FakeMic {
@@ -60,10 +62,12 @@ struct Mic(Arc<FakeMic>);
 
 impl Recorder for Mic {
     fn start(&self, _device: Option<String>, on_live: OnLive, started: Started) {
+        self.0.calls.lock().unwrap().push("start");
         *self.0.pending.lock().unwrap() = Some((on_live, started));
     }
 
     fn stop(&self, stopped: Box<dyn FnOnce(Samples) + Send>) {
+        self.0.calls.lock().unwrap().push("stop");
         *self.0.stops.lock().unwrap() += 1;
         let samples = std::mem::take(&mut *self.0.next.lock().unwrap());
         stopped(Box::new(move || Ok(samples)));
@@ -388,6 +392,75 @@ fn the_limit_of_an_ended_recording_does_not_stop_the_next_one() {
     );
     assert_eq!(dictation.recording(), Some(A));
     assert_eq!(next(&events), "limit 1");
+}
+
+/// A dictation whose host answers each event with `answer`, on the thread that brings it.
+fn answering(
+    answer: impl Fn(&Dictation, &Event) + Send + Sync + 'static,
+) -> (Arc<Dictation>, Arc<FakeMic>, Receiver<String>) {
+    let mic = Arc::new(FakeMic::default());
+    let (sender, events) = mpsc::channel();
+    let sender = Mutex::new(sender);
+    let host: Arc<OnceLock<Weak<Dictation>>> = Arc::default();
+    let known = Arc::clone(&host);
+    let parts = Parts {
+        recorder: Box::new(Mic(Arc::clone(&mic))),
+        transcriber: Box::new(FakeEngine),
+        choices: Box::new(|| choices(TranscriptionMode::Online, PostProcessingMode::Off)),
+        keys: Box::new(Keys(None)),
+        limit: Duration::from_secs(60),
+    };
+    let dictation = Arc::new(Dictation::with_parts(parts, move |event| {
+        let _ = sender.lock().unwrap().send(describe(&event));
+        if let Some(dictation) = known.get().and_then(Weak::upgrade) {
+            answer(&dictation, &event);
+        }
+    }));
+    host.set(Arc::downgrade(&dictation)).unwrap();
+    (dictation, mic, events)
+}
+
+#[test]
+fn a_host_that_starts_the_next_recording_at_once_reaches_the_recorder_after_the_stop() {
+    let (dictation, mic, events) = answering(|dictation, event| {
+        if matches!(event, Event::Transcribing(A)) {
+            dictation.start(B).unwrap();
+        }
+    });
+    dictation.start(A).unwrap();
+    mic.open(Ok(()));
+    mic.record(0.0, 8.0);
+    dictation.stop(A);
+    let received: Vec<String> = (0..4).map(|_| next(&events)).collect();
+    assert_eq!(
+        received,
+        ["started 1", "live 1", "transcribing 1", "text 1: text 8"]
+    );
+    assert_eq!(*mic.calls.lock().unwrap(), ["start", "stop", "start"]);
+    assert_eq!(dictation.recording(), Some(B));
+}
+
+#[test]
+fn a_host_that_cancels_on_the_start_hears_nothing_more() {
+    let (dictation, mic, events) = answering(|dictation, event| {
+        if matches!(event, Event::Started(_)) {
+            dictation.cancel(A);
+        }
+    });
+    dictation.start(A).unwrap();
+    mic.open_heard_first();
+    assert_eq!(next(&events), "started 1");
+    assert!(none_within(&events, Duration::from_millis(200)));
+    assert_eq!(*mic.stops.lock().unwrap(), 1);
+    assert_eq!(dictation.recording(), None);
+    dictation.start(A).unwrap();
+    dictation.stop(A);
+    mic.open(Ok(()));
+    assert_eq!(next(&events), "started 1");
+    assert!(
+        none_within(&events, Duration::from_millis(200)),
+        "the cancel wins over the stop that waited for the microphone"
+    );
 }
 
 #[test]

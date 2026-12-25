@@ -21,6 +21,8 @@ const RAISE: f32 = 1.4;
 const MIN_VOLUME: f32 = 0.1;
 /// A volume change counts as effective when the speech level follows it by this many dB.
 const FOLLOW_DB: f32 = 1.5;
+/// Two misses can be chance, so an ignored control gets another try after this many recordings.
+const RETEST_AFTER: u8 = 20;
 /// Channels within this many dB of the loudest carry the speech.
 const CHANNEL_SPREAD_DB: f64 = 12.0;
 
@@ -29,16 +31,52 @@ const CHANNEL_SPREAD_DB: f64 = 12.0;
 pub struct Profile {
     /// The input volume to record at; `None` leaves the system setting alone.
     pub volume: Option<f32>,
-    /// Whether the signal follows the volume control; `None` until a change was measured.
-    pub volume_works: Option<bool>,
-    volume_followed: u8,
-    volume_ignored: u8,
+    control: VolumeControl,
     /// The speech level before the last volume change, which the next recording with speech checks.
     pending: Option<Pending>,
     /// The channels that carry speech, as a bit mask; `None` mixes all of them.
     pub channels: Option<u64>,
     /// The system volume to put back should Lowspeak end before restoring it.
     pub restore: Option<f32>,
+}
+
+/// Whether the signal follows the volume control, judged by the recording after each change.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+enum VolumeControl {
+    #[default]
+    Untested,
+    /// The first change had no effect, which a speaker who changes their own loudness causes too.
+    MissedOnce,
+    Works {
+        followed: u8,
+        ignored: u8,
+    },
+    /// The volume stays alone for the next `RETEST_AFTER` recordings that would need another one.
+    Ignored {
+        since: u8,
+    },
+}
+
+impl VolumeControl {
+    fn judged(self, change_followed: bool) -> Self {
+        let (mut followed, mut ignored) = match self {
+            Self::Untested | Self::Ignored { .. } => (0u8, 0u8),
+            Self::MissedOnce => (0, 1),
+            Self::Works { followed, ignored } => (followed, ignored),
+        };
+        if change_followed {
+            followed = followed.saturating_add(1);
+        } else {
+            ignored = ignored.saturating_add(1);
+        }
+        if followed >= ignored {
+            Self::Works { followed, ignored }
+        } else if ignored == 1 {
+            Self::MissedOnce
+        } else {
+            Self::Ignored { since: 0 }
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -129,24 +167,15 @@ impl Profile {
             } else {
                 change <= -FOLLOW_DB
             };
-            if followed {
-                self.volume_followed = self.volume_followed.saturating_add(1);
-            } else {
-                self.volume_ignored = self.volume_ignored.saturating_add(1);
-            }
-            if self.volume_ignored >= 2 && self.volume_ignored > self.volume_followed {
-                self.volume_works = Some(false);
+            self.control = self.control.judged(followed);
+            if matches!(self.control, VolumeControl::Ignored { .. }) {
                 self.volume = None;
-            } else if self.volume_followed >= self.volume_ignored {
-                self.volume_works = Some(true);
             }
         }
         if measured.speech_db.is_some() {
             self.channels = speech_channels(energy);
         }
-        if self.volume_works != Some(false)
-            && let (Some(used), Some(level)) = (used, measured.speech_db)
-        {
+        if let (Some(used), Some(level)) = (used, measured.speech_db) {
             let factor = if measured.clipping {
                 Some(LOWER)
             } else if level < QUIET_DB {
@@ -157,15 +186,23 @@ impl Profile {
             if let Some(factor) = factor {
                 let next = (used * factor).clamp(MIN_VOLUME.min(used), 1.0);
                 if (next - used).abs() > f32::EPSILON {
-                    self.volume = Some(next);
-                    self.pending = Some(Pending {
-                        before_db: level,
-                        raised: factor > 1.0,
-                    });
+                    self.change_volume(next, level, factor > 1.0);
                 }
             }
         }
         *self != before
+    }
+
+    fn change_volume(&mut self, volume: f32, before_db: f32, raised: bool) {
+        if let VolumeControl::Ignored { since } = &mut self.control {
+            *since += 1;
+            if *since < RETEST_AFTER {
+                return;
+            }
+            self.control = VolumeControl::Untested;
+        }
+        self.volume = Some(volume);
+        self.pending = Some(Pending { before_db, raised });
     }
 }
 
@@ -238,17 +275,36 @@ mod tests {
     }
 
     #[test]
-    fn a_control_the_signal_ignores_is_given_up() {
+    fn a_control_the_signal_ignores_is_left_alone_for_a_while() {
         let mut profile = Profile::default();
         profile.learn(Some(0.5), measured(-40.0), &[]);
         profile.learn(Some(0.7), measured(-40.2), &[]);
-        assert_eq!(profile.volume_works, None, "one miss is not enough");
+        assert_eq!(
+            profile.control,
+            VolumeControl::MissedOnce,
+            "one miss is not enough"
+        );
         profile.learn(Some(0.98), measured(-39.9), &[]);
-        assert_eq!(profile.volume_works, Some(false));
         assert_eq!(profile.volume, None);
+        // The recording that settled it is quiet as well and counts already.
+        assert_eq!(profile.control, VolumeControl::Ignored { since: 1 });
+        for _ in 2..RETEST_AFTER {
+            profile.learn(Some(0.5), measured(-45.0), &[]);
+            assert_eq!(profile.volume, None);
+        }
         assert!(
-            !profile.learn(Some(0.7), measured(-45.0), &[]),
-            "no more changes"
+            !profile.learn(Some(0.5), measured(-20.0), &[]),
+            "a recording at a good level needs no other volume"
+        );
+        profile.learn(Some(0.5), measured(-45.0), &[]);
+        assert_eq!(profile.volume, Some(0.7), "another try");
+        profile.learn(Some(0.7), measured(-41.0), &[]);
+        assert_eq!(
+            profile.control,
+            VolumeControl::Works {
+                followed: 1,
+                ignored: 0
+            }
         );
     }
 
@@ -257,7 +313,7 @@ mod tests {
         let mut profile = Profile::default();
         profile.learn(Some(0.5), measured(-40.0), &[]);
         profile.learn(Some(0.7), measured(-36.0), &[]);
-        assert_eq!(profile.volume_works, Some(true));
+        assert!(matches!(profile.control, VolumeControl::Works { .. }));
         assert!(
             (profile.volume.unwrap() - 0.98).abs() < 1e-6,
             "{:?}",
@@ -275,7 +331,7 @@ mod tests {
         };
         assert!(!profile.learn(Some(0.7), silent, &[1.0, 0.0]));
         profile.learn(Some(0.7), measured(-36.0), &[]);
-        assert_eq!(profile.volume_works, Some(true));
+        assert!(matches!(profile.control, VolumeControl::Works { .. }));
     }
 
     #[test]
@@ -295,6 +351,16 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<Profile>("{}").unwrap(),
             Profile::default()
+        );
+        let earlier = r#"{"volume":null,"volume_works":false,"volume_followed":0,"volume_ignored":2,"channels":2,"restore":0.5}"#;
+        assert_eq!(
+            serde_json::from_str::<Profile>(earlier).unwrap(),
+            Profile {
+                channels: Some(2),
+                restore: Some(0.5),
+                ..Profile::default()
+            },
+            "a control given up by an earlier version is tested again"
         );
     }
 }

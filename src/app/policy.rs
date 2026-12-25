@@ -82,8 +82,26 @@ pub enum Notice<'a> {
 /// dictation.
 #[derive(Debug, Default)]
 pub struct Notices {
-    fallback_notified: bool,
-    rejection_notified: bool,
+    fallback: Streak,
+    rejection: Streak,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+enum Streak {
+    #[default]
+    None,
+    Reported,
+}
+
+impl Streak {
+    /// Whether this occurrence starts the streak.
+    fn starts(&mut self) -> bool {
+        std::mem::replace(self, Self::Reported) == Self::None
+    }
+
+    fn end(&mut self) {
+        *self = Self::None;
+    }
 }
 
 impl Notices {
@@ -94,20 +112,21 @@ impl Notices {
     ) -> Vec<Notice<'a>> {
         let mut notices = Vec::new();
         match &transcript.local_fallback {
-            Some(error) if !self.fallback_notified => {
-                self.fallback_notified = true;
-                notices.push(Notice::TranscribedLocally(error));
+            Some(error) => {
+                if self.fallback.starts() {
+                    notices.push(Notice::TranscribedLocally(error));
+                }
             }
-            Some(_) => {}
-            None if mode == TranscriptionMode::Online => self.fallback_notified = false,
+            None if mode == TranscriptionMode::Online => self.fallback.end(),
             None => {}
         }
         match transcript.post_processing {
-            postprocess::Status::Rejected(rejection) if !self.rejection_notified => {
-                self.rejection_notified = true;
-                notices.push(Notice::PostProcessingRejected(rejection));
+            postprocess::Status::Rejected(rejection) => {
+                if self.rejection.starts() {
+                    notices.push(Notice::PostProcessingRejected(rejection));
+                }
             }
-            postprocess::Status::Applied => self.rejection_notified = false,
+            postprocess::Status::Applied => self.rejection.end(),
             _ => {}
         }
         notices

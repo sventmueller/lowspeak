@@ -37,8 +37,8 @@ fn written_without_spaces(c: char) -> bool {
 #[derive(Default)]
 pub struct Delivery {
     queue: Dictations<Result>,
-    /// The clipboard is not restored yet from the last paste.
-    pasting: bool,
+    /// The dictation whose paste still has the clipboard.
+    pasting: Option<u64>,
     /// Newest first.
     recent: VecDeque<String>,
     notices: Notices,
@@ -60,19 +60,26 @@ impl Delivery {
     /// The oldest dictation and its result once it is ready, unless the last paste still has the
     /// clipboard: pasting now would save that text as the content to restore.
     pub fn next(&mut self) -> Option<(u64, Result)> {
-        if self.pasting {
+        if self.is_pasting() {
             None
         } else {
             self.queue.pop_ready()
         }
     }
 
-    pub fn paste_started(&mut self) {
-        self.pasting = true;
+    pub fn is_pasting(&self) -> bool {
+        self.pasting.is_some()
     }
 
-    pub fn paste_done(&mut self) {
-        self.pasting = false;
+    pub fn paste_started(&mut self, recording: u64) {
+        self.pasting = Some(recording);
+    }
+
+    /// Ignores a paste that no longer has the clipboard.
+    pub fn paste_done(&mut self, recording: u64) {
+        if self.pasting == Some(recording) {
+            self.pasting = None;
+        }
     }
 
     pub fn remember(&mut self, text: String) {
@@ -104,9 +111,9 @@ mod tests {
         delivery.expect(2);
         delivery.finish(1, Ok(Outcome::NoSpeech));
         delivery.finish(2, Ok(Outcome::TooShort));
-        delivery.paste_started();
+        delivery.paste_started(0);
         assert!(delivery.next().is_none());
-        delivery.paste_done();
+        delivery.paste_done(0);
         assert!(matches!(delivery.next(), Some((1, Ok(Outcome::NoSpeech)))));
         assert!(matches!(delivery.next(), Some((2, Ok(Outcome::TooShort)))));
         assert!(delivery.is_empty());

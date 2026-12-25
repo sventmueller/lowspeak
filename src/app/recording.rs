@@ -15,6 +15,18 @@ enum Phase {
     Live(u64),
 }
 
+/// What a key press or an elapsed tap window did to the recording.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Step {
+    None,
+    Started(u64),
+    /// It goes on without fn held.
+    Locked,
+    /// Call `second_tap_missed` with this tap after `SECOND_TAP_WINDOW`.
+    AwaitSecondTap(u64),
+    Ended(u64),
+}
+
 #[derive(Debug, Default)]
 pub struct Recording {
     phase: Phase,
@@ -23,16 +35,29 @@ pub struct Recording {
 }
 
 impl Recording {
-    pub fn key(&mut self, key: Key, at: Instant) -> Command {
-        match key {
+    pub fn key(&mut self, key: Key, at: Instant) -> Step {
+        let command = match key {
             Key::FnDown { shift } => self.gesture.down(at, shift),
             Key::FnUp => self.gesture.up(at),
             Key::ShiftDown => self.gesture.shift_down(),
-        }
+        };
+        self.follow(command)
     }
 
-    pub fn second_tap_missed(&mut self, tap: u64) -> Command {
-        self.gesture.second_tap_missed(tap)
+    pub fn second_tap_missed(&mut self, tap: u64) -> Step {
+        let command = self.gesture.second_tap_missed(tap);
+        self.follow(command)
+    }
+
+    /// Starts and ends the recording together with its gesture, so that a running one can always be stopped with fn.
+    fn follow(&mut self, command: Command) -> Step {
+        match command {
+            Command::None => Step::None,
+            Command::Start | Command::StartHandsFree => Step::Started(self.begin()),
+            Command::Lock => Step::Locked,
+            Command::AwaitSecondTap(tap) => Step::AwaitSecondTap(tap),
+            Command::Stop => self.end().map_or(Step::None, Step::Ended),
+        }
     }
 
     pub fn current(&self) -> Option<u64> {
@@ -59,7 +84,7 @@ impl Recording {
         self.gesture.is_hands_free()
     }
 
-    pub fn begin(&mut self) -> u64 {
+    fn begin(&mut self) -> u64 {
         self.phase = Phase::Starting(self.reserve());
         self.last_id
     }
@@ -87,16 +112,31 @@ impl Recording {
         self.gesture.reset();
         ended
     }
-
-    /// For a press the app rejected: the gesture starts over, the recording goes on.
-    pub fn forget_gesture(&mut self) {
-        self.gesture.reset();
-    }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
+
+    const FN: Key = Key::FnDown { shift: false };
+
+    #[test]
+    fn a_recording_can_be_stopped_with_fn_after_a_lost_release_and_after_its_limit() {
+        let mut recording = Recording::default();
+        let start = Instant::now();
+        let at = |seconds| start + Duration::from_secs(seconds);
+        assert_eq!(recording.key(FN, at(0)), Step::Started(1));
+        assert_eq!(recording.key(FN, at(5)), Step::None, "the release got lost");
+        assert_eq!(recording.key(Key::FnUp, at(6)), Step::Ended(1));
+
+        assert_eq!(recording.key(FN, at(10)), Step::Started(2));
+        assert_eq!(recording.end(), Some(2));
+        assert_eq!(recording.key(FN, at(140)), Step::Started(3));
+        assert_eq!(recording.key(Key::FnUp, at(142)), Step::Ended(3));
+        assert!(!recording.is_active() && !recording.is_hands_free());
+    }
 
     #[test]
     fn each_recording_gets_a_new_id_and_goes_live_once() {

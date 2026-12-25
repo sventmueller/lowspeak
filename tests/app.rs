@@ -82,10 +82,6 @@ impl Platform for FakePlatform {
         measured(Some(0.1));
     }
 
-    fn reset_hotkey(&self) {
-        note(&self.0, "reset hotkey".into());
-    }
-
     fn warm_up(&self, provider: ApiProvider) {
         note(&self.0, format!("warm up {}", provider.display_name()));
     }

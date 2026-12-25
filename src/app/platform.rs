@@ -50,7 +50,6 @@ pub trait Platform {
     );
     fn stop_recorder(&self, stopped: Box<dyn FnOnce(Audio) + Send>);
     fn measure_level(&self, measured: Box<dyn FnOnce(Option<f32>) + Send>);
-    fn reset_hotkey(&self);
     fn warm_up(&self, provider: ApiProvider);
     fn play_start_sound(&self);
     /// Leaves the text on the clipboard unless `target` is the process in front; `restored` runs
@@ -138,10 +137,6 @@ impl Platform for Mac {
 
     fn measure_level(&self, measured: Box<dyn FnOnce(Option<f32>) + Send>) {
         self.capture.level(measured);
-    }
-
-    fn reset_hotkey(&self) {
-        self.hotkey.reset_fn_state();
     }
 
     fn warm_up(&self, provider: ApiProvider) {

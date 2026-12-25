@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use super::delivery::{self, Delivery};
-use super::gesture::{Command, SECOND_TAP_WINDOW};
+use super::gesture::SECOND_TAP_WINDOW;
 use super::model_library::ModelLibrary;
 use super::policy::{self, MAX_HANDS_FREE_RECORDING, MAX_RECORDING, Notice};
-use super::recording::Recording;
+use super::recording::{Recording, Step};
 use super::updates::UpdateMenu;
 use crate::audio::recorder::{Microphone, StartError};
 use crate::config::settings::{ChosenMicrophone, Settings};
@@ -89,7 +89,6 @@ pub enum Effect {
     DiscardRecording,
     MeasureLevel(u64),
     Schedule(Timer, Duration),
-    ResetHotkey,
     WarmUp(ApiProvider),
     PlayStartSound,
     /// Answer with `State::pasted`.
@@ -233,7 +232,7 @@ impl State {
         &self.providers
     }
 
-    pub fn installed(&self) -> &HashSet<LocalModel> {
+    pub fn installed(&self) -> HashSet<LocalModel> {
         self.library.installed()
     }
 
@@ -310,7 +309,7 @@ impl State {
     /// Falls back to an available provider or installed model when the saved choice is no longer usable.
     fn reconcile_selections(&mut self) {
         let before = self.settings;
-        self.settings = policy::reconciled(before, &self.providers, self.library.installed());
+        self.settings = policy::reconciled(before, &self.providers, &self.library.installed());
         if self.settings != before {
             self.push(Effect::SaveSettings(self.settings));
         }
@@ -323,7 +322,7 @@ impl State {
     /// Gets the model that steps in for failed online requests ready, so the first fallback is fast.
     fn prime_fallback(&mut self) {
         if let Some(model) =
-            service::fallback_model(self.settings.local_model, self.library.installed())
+            service::fallback_model(self.settings.local_model, &self.library.installed())
             && model.family() == ModelFamily::Parakeet
         {
             self.push(Effect::Prime(model));
@@ -331,31 +330,29 @@ impl State {
     }
 
     pub fn key(&mut self, key: Key, at: Instant) {
-        let command = self.recording.key(key, at);
-        self.command(command);
+        let step = self.recording.key(key, at);
+        self.step(step);
     }
 
-    fn command(&mut self, command: Command) {
-        match command {
-            Command::Start => self.start_recording(),
-            Command::StartHandsFree => {
-                flog!(filelog::APP, "[App] Hands-free recording");
-                self.start_recording();
-            }
-            Command::Lock => flog!(filelog::APP, "[App] Hands-free recording"),
-            Command::Stop => self.stop_recording(),
-            Command::AwaitSecondTap(tap) => {
+    fn step(&mut self, step: Step) {
+        match step {
+            Step::None => {}
+            Step::Started(id) => self.recording_started(id),
+            Step::Locked => flog!(filelog::APP, "[App] Hands-free recording"),
+            Step::AwaitSecondTap(tap) => {
                 self.schedule(Timer::SecondTap(tap), SECOND_TAP_WINDOW);
             }
-            Command::None => {}
+            Step::Ended(id) => {
+                self.recording_ended(id, policy::raw_parakeet_first(&self.settings));
+            }
         }
     }
 
     pub fn timer(&mut self, timer: Timer) {
         match timer {
             Timer::SecondTap(tap) => {
-                let command = self.recording.second_tap_missed(tap);
-                self.command(command);
+                let step = self.recording.second_tap_missed(tap);
+                self.step(step);
             }
             Timer::SilentMic(id) => {
                 // A Bluetooth headset may still connect, delivering zeros that are not a silent microphone.
@@ -382,7 +379,8 @@ impl State {
                     // A recording that ran into its limit most likely ends in minutes of silence
                     // (a lost fn release, a forgotten hands-free recording), which the trimmed
                     // pipeline removes before transcribing.
-                    self.finish_recording(false);
+                    self.recording.end();
+                    self.recording_ended(id, false);
                 }
             }
         }
@@ -402,22 +400,12 @@ impl State {
         }
     }
 
-    fn start_recording(&mut self) {
+    fn recording_started(&mut self, id: u64) {
         flog!(
             filelog::APP,
-            "[App] start recording, status={:?}",
-            self.status()
+            "[App] Recording {id} starts, hands-free={}",
+            self.recording.is_hands_free()
         );
-        if self.recording.is_active() {
-            flog!(
-                filelog::APP,
-                "[App] Already recording, ignoring — resetting fn state"
-            );
-            self.recording.forget_gesture();
-            self.push(Effect::ResetHotkey);
-            return;
-        }
-        let id = self.recording.begin();
         self.push(Effect::StartRecorder {
             recording: id,
             microphone: self
@@ -459,22 +447,7 @@ impl State {
         }
     }
 
-    fn stop_recording(&mut self) {
-        if !self.recording.is_active() {
-            flog!(
-                filelog::APP,
-                "[App] stop requested but status={:?}, ignoring",
-                self.status()
-            );
-            return;
-        }
-        self.finish_recording(policy::raw_parakeet_first(&self.settings));
-    }
-
-    fn finish_recording(&mut self, raw_parakeet_first: bool) {
-        let Some(id) = self.recording.end() else {
-            return;
-        };
+    fn recording_ended(&mut self, id: u64, raw_parakeet_first: bool) {
         self.transcribe(id, raw_parakeet_first, None);
         self.deliver_ready();
     }
@@ -550,7 +523,7 @@ impl State {
         let t = self.texts();
         match result {
             Ok(Outcome::Text(transcript)) => {
-                self.delivery.paste_started();
+                self.delivery.paste_started(id);
                 self.push(Effect::Paste {
                     recording: id,
                     text: delivery::pasted(&transcript.text),
@@ -589,7 +562,7 @@ impl State {
         }
     }
 
-    pub fn pasted(&mut self, result: Pasted) {
+    pub fn pasted(&mut self, id: u64, result: Pasted) {
         let t = self.texts();
         match result {
             Pasted::Yes => return,
@@ -600,12 +573,12 @@ impl State {
             Pasted::AppChanged => self.notify(t.not_pasted, t.not_pasted_info),
             Pasted::Failed => self.notify(t.paste_failed, t.paste_failed_info),
         }
-        self.delivery.paste_done();
+        self.delivery.paste_done(id);
         self.deliver_ready();
     }
 
-    pub fn clipboard_restored(&mut self) {
-        self.delivery.paste_done();
+    pub fn clipboard_restored(&mut self, id: u64) {
+        self.delivery.paste_done(id);
         self.deliver_ready();
     }
 
@@ -949,7 +922,7 @@ mod tests {
 
         state.transcribed(1, text("Hello"), None);
         assert_eq!(pastes(&effects(&mut state)), ["Hello "]);
-        state.pasted(Pasted::Yes);
+        state.pasted(1, Pasted::Yes);
         assert_eq!(state.status(), Status::Idle);
         assert_eq!(state.snapshot().recent, ["Hello"]);
     }
@@ -994,13 +967,18 @@ mod tests {
         assert!(pastes(&effects(&mut state)).is_empty());
         state.transcribed(first, text("first"), None);
         assert_eq!(pastes(&effects(&mut state)), ["first "]);
-        state.pasted(Pasted::Yes);
+        state.pasted(first, Pasted::Yes);
         assert!(effects(&mut state).is_empty(), "waits for the clipboard");
         assert_eq!(state.status(), Status::Transcribing);
-        state.clipboard_restored();
+        state.clipboard_restored(first);
         assert_eq!(pastes(&effects(&mut state)), ["second "]);
-        state.pasted(Pasted::Yes);
-        state.clipboard_restored();
+        state.pasted(second, Pasted::Yes);
+        state.clipboard_restored(first);
+        assert!(
+            state.delivery.is_pasting(),
+            "an earlier paste frees nothing"
+        );
+        state.clipboard_restored(second);
         assert_eq!(state.status(), Status::Idle);
         assert_eq!(state.snapshot().recent, ["second", "first"]);
     }
@@ -1027,11 +1005,11 @@ mod tests {
         state.transcribed(first, text("first"), None);
         state.transcribed(second, text("second"), None);
         effects(&mut state);
-        state.pasted(Pasted::NeedsAccessibility);
+        state.pasted(first, Pasted::NeedsAccessibility);
         let next = effects(&mut state);
         assert_eq!(notifications(&next)[0].0, texts().accessibility_required);
         assert_eq!(pastes(&next), ["second "]);
-        state.pasted(Pasted::Failed);
+        state.pasted(second, Pasted::Failed);
         assert_eq!(
             notifications(&effects(&mut state)),
             [(texts().paste_failed, texts().paste_failed_info)]
@@ -1160,7 +1138,7 @@ mod tests {
         state.transcribed(first, text("first"), None);
         state.transcribed(second, text("second"), None);
         effects(&mut state);
-        state.pasted(Pasted::AppChanged);
+        state.pasted(first, Pasted::AppChanged);
         let next = effects(&mut state);
         assert_eq!(
             notifications(&next),
@@ -1307,13 +1285,15 @@ mod tests {
     }
 
     #[test]
-    fn a_press_while_recording_resets_the_hotkey() {
+    fn a_press_after_a_lost_release_leaves_the_recording_running() {
         let mut state = local();
-        state.key(Key::FnDown { shift: false }, Instant::now());
+        let start = Instant::now();
+        state.key(Key::FnDown { shift: false }, start);
         effects(&mut state);
-        state.start_recording();
-        assert_eq!(effects(&mut state), [Effect::ResetHotkey]);
-        assert!(state.recording.is_current(1));
+        state.key(Key::FnDown { shift: false }, start + Duration::from_secs(5));
+        assert!(effects(&mut state).is_empty());
+        state.key(Key::FnUp, start + Duration::from_secs(6));
+        assert_eq!(transcription(&effects(&mut state)).recording, 1);
     }
 
     #[test]
@@ -1391,11 +1371,7 @@ mod tests {
         state.download_progressed(0.25);
         assert_eq!(state.download_progress(), Some(0.25));
         assert_eq!(state.snapshot().downloading, Some((LocalModel::Tiny, 0.25)));
-        state.download_finished(
-            LocalModel::Tiny,
-            DownloadEnd::Failed,
-            state.installed().clone(),
-        );
+        state.download_finished(LocalModel::Tiny, DownloadEnd::Failed, state.installed());
         let t = texts();
         let expected = (t.download_failed_info)(&t.local_model(LocalModel::Tiny));
         assert_eq!(
@@ -1427,11 +1403,7 @@ mod tests {
         let mut state = local();
         state.download(LocalModel::Tiny);
         effects(&mut state);
-        state.download_finished(
-            LocalModel::Tiny,
-            DownloadEnd::Cancelled,
-            state.installed().clone(),
-        );
+        state.download_finished(LocalModel::Tiny, DownloadEnd::Cancelled, state.installed());
         assert!(effects(&mut state).is_empty());
     }
 

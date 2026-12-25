@@ -3,7 +3,8 @@
 //! API keys, since reading Lowspeak's keychain items makes macOS ask each time, and its own log directory.
 //! `Lowspeak.app` does not use this module.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
+use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
@@ -296,26 +297,78 @@ struct Running {
     target: Target,
     number: u64,
     choices: Choices,
-    /// The microphone has opened; until then a stop or cancel waits for it.
-    open: bool,
-    stop_asked: bool,
-    cancel_asked: bool,
-    /// Sound arrived before the host was told the recording started; `Live` follows `Started`.
-    heard: bool,
-    /// The host was told the recording started.
-    announced: bool,
-    /// Dropped with the recording, which wakes its limit watcher.
-    limit: Option<Sender<()>>,
+    phase: Phase,
+}
+
+enum Phase {
+    /// The microphone is opening; what the host asked for meanwhile waits until it is open.
+    Opening(OnceOpen),
+    Recording {
+        /// Dropped with the recording, which wakes its limit watcher.
+        _limit: Sender<()>,
+    },
+    /// The recorder is being told to stop; until it has been, the next start would reach it first.
+    Closing,
+}
+
+#[derive(Clone, Copy)]
+enum OnceOpen {
+    Record {
+        /// Sound arrived already; `Live` follows `Started`.
+        heard: bool,
+    },
+    Stop,
+    Cancel,
+}
+
+/// A dictation being transcribed.
+struct Queued {
+    number: u64,
+    target: Target,
+    /// How it ended, kept until those before it are done.
+    result: Option<Event>,
 }
 
 #[derive(Default)]
 struct State {
     recording: Option<Running>,
     next: u64,
-    /// The dictations being transcribed, oldest first, with the field each belongs to; a cancelled one leaves it.
-    queue: VecDeque<(u64, Target)>,
-    /// The finished ones waiting for those before them.
-    done: HashMap<u64, Event>,
+    /// Oldest first; a cancelled one leaves it.
+    queue: VecDeque<Queued>,
+    /// Events on their way to the host. One thread at a time hands them over, so they arrive in this order.
+    outbox: VecDeque<(Target, Event)>,
+    delivering: bool,
+}
+
+impl State {
+    fn running(&mut self, number: u64) -> Option<&mut Running> {
+        self.recording.as_mut().filter(|r| r.number == number)
+    }
+
+    /// The recorder was told to stop, so the next recording may start.
+    fn closed(&mut self, number: u64) {
+        if self.running(number).is_some() {
+            self.recording = None;
+        }
+    }
+
+    fn report(&mut self, target: Target, event: Event) {
+        self.outbox.push_back((target, event));
+    }
+
+    /// Reports the finished dictations whose turn it is; one whose recording is still closing waits for its
+    /// `Transcribing`.
+    fn report_finished(&mut self) {
+        let closing = self.recording.as_ref().map(|r| r.number);
+        while let Some(done) = self
+            .queue
+            .pop_front_if(|first| first.result.is_some() && Some(first.number) != closing)
+        {
+            if let Some(event) = done.result {
+                self.report(done.target, event);
+            }
+        }
+    }
 }
 
 impl Dictation {
@@ -387,12 +440,7 @@ impl Dictation {
                 target,
                 number,
                 choices: choices.clone(),
-                open: false,
-                stop_asked: false,
-                cancel_asked: false,
-                heard: false,
-                announced: false,
-                limit: None,
+                phase: Phase::Opening(OnceOpen::Record { heard: false }),
             });
             number
         };
@@ -401,7 +449,7 @@ impl Dictation {
         let live = Arc::downgrade(&self.inner);
         let on_live: OnLive = Box::new(move || {
             if let Some(inner) = live.upgrade() {
-                Inner::heard(&inner, number, target);
+                Inner::heard(&inner, number);
             }
         });
         let started = Arc::downgrade(&self.inner);
@@ -419,32 +467,36 @@ impl Dictation {
 
     /// Ends the recording of `target` and transcribes it.
     pub fn stop(&self, target: Target) {
-        Inner::stop(&self.inner, target, None);
+        Inner::stop(&self.inner, |running| running.target == target, false);
     }
 
-    /// Ends the recording of `target` without transcribing it, and drops a transcription of it that still runs.
+    /// Ends the recording of `target` without transcribing it, and drops a transcription of it that still runs. An
+    /// event another thread is handing over at this moment may still arrive.
     pub fn cancel(&self, target: Target) {
-        let stop_now = {
+        let close = {
             let mut state = self.inner.lock();
-            state.queue.retain(|(_, t)| *t != target);
-            let queued: Vec<u64> = state.queue.iter().map(|(n, _)| *n).collect();
-            state.done.retain(|n, _| queued.contains(n));
-            match state.recording.as_mut() {
-                Some(running) if running.target == target && running.open => {
-                    state.recording = None;
-                    true
-                }
-                Some(running) if running.target == target => {
-                    running.cancel_asked = true;
-                    false
-                }
-                _ => false,
+            state.queue.retain(|queued| queued.target != target);
+            state.outbox.retain(|(t, _)| *t != target);
+            match state.recording.as_mut().filter(|r| r.target == target) {
+                Some(running) => match running.phase {
+                    Phase::Opening(_) => {
+                        running.phase = Phase::Opening(OnceOpen::Cancel);
+                        None
+                    }
+                    Phase::Recording { .. } => {
+                        running.phase = Phase::Closing;
+                        Some(running.number)
+                    }
+                    Phase::Closing => None,
+                },
+                None => None,
             }
         };
-        if stop_now {
-            self.inner.recorder.stop(Box::new(drop));
+        if let Some(number) = close {
+            Inner::discard(&self.inner, number);
         }
-        Inner::hand_out(&self.inner);
+        self.inner.lock().report_finished();
+        self.inner.deliver();
     }
 
     /// Whether a recording runs, and for which field.
@@ -464,80 +516,96 @@ impl Inner {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The first real sound of dictation `number`.
-    fn heard(inner: &Arc<Inner>, number: u64, target: Target) {
-        let live = {
-            let mut state = inner.lock();
-            match state.recording.as_mut().filter(|r| r.number == number) {
-                Some(running) if running.announced => true,
-                Some(running) => {
-                    running.heard = true;
-                    false
-                }
-                None => false,
-            }
-        };
-        if live {
-            (inner.events)(Event::Live(target));
+    /// Hands the reported events to the host, in order and outside the lock, since the host may call back.
+    fn deliver(&self) {
+        let mut state = self.lock();
+        if state.delivering {
+            return;
         }
+        state.delivering = true;
+        while let Some((_, event)) = state.outbox.pop_front() {
+            drop(state);
+            let handed = std::panic::catch_unwind(AssertUnwindSafe(|| (self.events)(event)));
+            state = self.lock();
+            if let Err(panic) = handed {
+                state.delivering = false;
+                drop(state);
+                std::panic::resume_unwind(panic);
+            }
+        }
+        state.delivering = false;
+    }
+
+    /// The first real sound of dictation `number`.
+    fn heard(inner: &Arc<Inner>, number: u64) {
+        {
+            let mut state = inner.lock();
+            let Some(running) = state.running(number) else {
+                return;
+            };
+            let target = running.target;
+            match &mut running.phase {
+                Phase::Opening(OnceOpen::Record { heard }) => *heard = true,
+                Phase::Recording { .. } => state.report(target, Event::Live(target)),
+                Phase::Opening(OnceOpen::Stop | OnceOpen::Cancel) | Phase::Closing => {}
+            }
+        }
+        inner.deliver();
     }
 
     /// The microphone of dictation `number` opened, or failed to.
     fn opened(inner: &Arc<Inner>, number: u64, result: Result<(), StartError>) {
-        let (target, stop, cancel) = {
+        let wish = {
             let mut state = inner.lock();
-            let Some(running) = state.recording.as_mut().filter(|r| r.number == number) else {
+            let Some(running) = state.running(number) else {
                 return;
             };
             let target = running.target;
+            let Phase::Opening(wish) = running.phase else {
+                return;
+            };
             if let Err(error) = result {
-                let cancelled = running.cancel_asked;
                 state.recording = None;
-                drop(state);
                 flog!(
                     filelog::APP,
                     "Dictation {number}: the microphone failed: {error}"
                 );
-                if !cancelled {
-                    (inner.events)(Event::Failed(target, Failure::Microphone(error)));
+                if !matches!(wish, OnceOpen::Cancel) {
+                    state.report(target, Event::Failed(target, Failure::Microphone(error)));
                 }
+                drop(state);
+                inner.deliver();
                 return;
             }
-            running.open = true;
-            let (stop, cancel) = (running.stop_asked, running.cancel_asked);
-            if cancel {
-                state.recording = None;
-            } else if !stop {
-                running.limit = Some(Inner::watch_limit(inner, number, target));
+            if matches!(wish, OnceOpen::Cancel) {
+                running.phase = Phase::Closing;
+            } else {
+                running.phase = Phase::Recording {
+                    _limit: Inner::watch_limit(inner, number),
+                };
+                state.report(target, Event::Started(target));
+                if matches!(wish, OnceOpen::Record { heard: true }) {
+                    state.report(target, Event::Live(target));
+                }
             }
-            (target, stop, cancel)
+            wish
         };
-        if cancel {
-            inner.recorder.stop(Box::new(drop));
-            return;
+        match wish {
+            OnceOpen::Record { .. } => inner.deliver(),
+            OnceOpen::Stop => Inner::stop(inner, |running| running.number == number, false),
+            OnceOpen::Cancel => Inner::discard(inner, number),
         }
-        (inner.events)(Event::Started(target));
-        let heard = {
-            let mut state = inner.lock();
-            state
-                .recording
-                .as_mut()
-                .filter(|r| r.number == number)
-                .is_some_and(|running| {
-                    running.announced = true;
-                    running.heard
-                })
-        };
-        if stop {
-            Inner::stop(inner, target, None);
-        } else if heard {
-            (inner.events)(Event::Live(target));
-        }
+    }
+
+    /// Stops the recorder for the closing dictation `number` and drops what it recorded.
+    fn discard(inner: &Arc<Inner>, number: u64) {
+        inner.recorder.stop(Box::new(drop));
+        inner.lock().closed(number);
     }
 
     /// Stops dictation `number` once it reaches the limit; the watcher ends early when the returned sender is
     /// dropped with the recording.
-    fn watch_limit(inner: &Arc<Inner>, number: u64, target: Target) -> Sender<()> {
+    fn watch_limit(inner: &Arc<Inner>, number: u64) -> Sender<()> {
         let (sender, ended) = mpsc::channel::<()>();
         let weak: Weak<Inner> = Arc::downgrade(inner);
         let limit = inner.limit;
@@ -549,7 +617,7 @@ impl Inner {
                 }
                 if let Some(inner) = weak.upgrade() {
                     flog!(filelog::APP, "Dictation {number} reached the limit");
-                    Inner::stop(&inner, target, Some(number));
+                    Inner::stop(&inner, |running| running.number == number, true);
                 }
             });
         if let Err(error) = spawned {
@@ -558,49 +626,40 @@ impl Inner {
         sender
     }
 
-    /// Ends the recording of `target`; `limit` names the dictation that reached its limit.
-    fn stop(inner: &Arc<Inner>, target: Target, limit: Option<u64>) {
-        let (number, choices) = {
+    /// Ends the recording if it is the one `meant` and transcribes it.
+    fn stop(inner: &Arc<Inner>, meant: impl FnOnce(&Running) -> bool, at_limit: bool) {
+        let (number, target, choices) = {
             let mut state = inner.lock();
-            let Some(running) = state
-                .recording
-                .as_mut()
-                .filter(|r| r.target == target && limit.is_none_or(|n| n == r.number))
-            else {
+            let Some(running) = state.recording.as_mut().filter(|running| meant(running)) else {
                 return;
             };
-            if !running.open {
-                running.stop_asked = true;
-                return;
+            match running.phase {
+                Phase::Opening(OnceOpen::Record { .. }) => {
+                    running.phase = Phase::Opening(OnceOpen::Stop);
+                    return;
+                }
+                Phase::Opening(OnceOpen::Stop | OnceOpen::Cancel) | Phase::Closing => return,
+                Phase::Recording { .. } => running.phase = Phase::Closing,
             }
-            let Some(running) = state.recording.take() else {
-                return;
-            };
-            state.queue.push_back((running.number, target));
-            (running.number, running.choices)
+            let (number, target) = (running.number, running.target);
+            let choices = running.choices.clone();
+            state.queue.push_back(Queued {
+                number,
+                target,
+                result: None,
+            });
+            (number, target, choices)
         };
-        if limit.is_some() {
-            (inner.events)(Event::LimitReached(target));
-        }
-        (inner.events)(Event::Transcribing(target));
         let weak = Arc::downgrade(inner);
         inner.recorder.stop(Box::new(move |samples| {
             let Some(inner) = weak.upgrade() else { return };
             let transcriber = Arc::clone(&inner.transcriber);
-            drop(inner);
-            let weak = weak.clone();
             let spawned = std::thread::Builder::new()
                 .name("lowspeak.dictation".into())
                 .spawn(move || {
                     let event = transcribe(transcriber.as_ref(), samples, &choices, target);
                     if let Some(inner) = weak.upgrade() {
-                        {
-                            let mut state = inner.lock();
-                            if state.queue.iter().any(|(n, _)| *n == number) {
-                                state.done.insert(number, event);
-                            }
-                        }
-                        Inner::hand_out(&inner);
+                        inner.finished(number, event);
                     }
                 });
             if let Err(error) = spawned {
@@ -608,27 +667,35 @@ impl Inner {
                     filelog::APP,
                     "Starting the transcription of dictation {number}: {error}"
                 );
+                let error = TranscriptionError::Engine(error.into());
+                let failure = Failure::Transcription(error);
+                inner.finished(number, Event::Failed(target, failure));
             }
         }));
+        {
+            let mut state = inner.lock();
+            state.closed(number);
+            if state.queue.iter().any(|queued| queued.number == number) {
+                if at_limit {
+                    state.report(target, Event::LimitReached(target));
+                }
+                state.report(target, Event::Transcribing(target));
+            }
+            state.report_finished();
+        }
+        inner.deliver();
     }
 
-    /// Hands out the finished dictations whose turn it is, in the order they were recorded.
-    fn hand_out(inner: &Arc<Inner>) {
-        let ready = {
-            let mut state = inner.lock();
-            let mut ready = Vec::new();
-            while let Some(&(number, _)) = state.queue.front() {
-                let Some(event) = state.done.remove(&number) else {
-                    break;
-                };
-                state.queue.pop_front();
-                ready.push(event);
+    /// The transcription of dictation `number` ended with `event`; nothing is left to do if it was cancelled.
+    fn finished(&self, number: u64, event: Event) {
+        {
+            let mut state = self.lock();
+            if let Some(queued) = state.queue.iter_mut().find(|q| q.number == number) {
+                queued.result = Some(event);
             }
-            ready
-        };
-        for event in ready {
-            (inner.events)(event);
+            state.report_finished();
         }
+        self.deliver();
     }
 }
 
@@ -639,7 +706,7 @@ fn transcribe(
     choices: &Choices,
     target: Target,
 ) -> Event {
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
         let samples = samples().map_err(TranscriptionError::Audio)?;
         transcriber.transcribe(samples, choices)
     }))

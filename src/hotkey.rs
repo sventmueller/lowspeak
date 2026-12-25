@@ -4,7 +4,7 @@ use std::ffi::c_void;
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use block2::RcBlock;
@@ -24,7 +24,7 @@ const SHIFT_KEYCODES: [i64; 2] = [56, 60];
 const WATCHDOG_INTERVAL: f64 = 30.0;
 const MAX_TAP_RETRIES: u32 = 10;
 const TAP_RETRY_DELAY: Duration = Duration::from_secs(2);
-/// How long the tap thread runs its loop before it looks at `cancelled` again.
+/// How long the tap thread runs its loop before it looks whether it was stopped.
 const RUN_SLICE: f64 = 1.0;
 
 /// The event tap's port, shared with other threads to enable, check or invalidate it.
@@ -49,10 +49,18 @@ struct Installed {
     run_loop: TapRunLoop,
 }
 
+enum Tap {
+    /// Not created yet, which takes until the Accessibility permission is there.
+    Awaited,
+    Installed(Installed),
+    /// `Hotkey::stop` ran; final.
+    Stopped,
+}
+
 struct Inner {
+    /// The last fn event kept from the system was a press, so its release is kept from it too.
     fn_held: AtomicBool,
-    tap: Mutex<Option<Installed>>,
-    cancelled: AtomicBool,
+    tap: Mutex<Tap>,
     event_count: AtomicUsize,
     /// Lines for `hotkey.log`; written on another thread, since every modifier key press in the
     /// system waits for the tap's callback.
@@ -72,6 +80,14 @@ pub struct Hotkey {
 }
 
 impl Inner {
+    fn tap(&self) -> MutexGuard<'_, Tap> {
+        self.tap.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn is_stopped(&self) -> bool {
+        matches!(*self.tap(), Tap::Stopped)
+    }
+
     fn log(&self, message: impl Into<String>) {
         let _ = self.log.send(message.into());
     }
@@ -95,7 +111,8 @@ fn spawn_logger() -> Sender<String> {
     sender
 }
 
-/// What a flagsChanged event means for dictation, given whether fn was down before it.
+/// What a flagsChanged event means for dictation, given whether fn was down before it. A press of a key that is already
+/// down means that its release got lost, as while macOS had the tap disabled, so it counts as a press.
 fn key_event(keycode: i64, flags: CGEventFlags, fn_was_held: bool) -> Option<Key> {
     if SHIFT_KEYCODES.contains(&keycode) {
         return flags
@@ -106,11 +123,11 @@ fn key_event(keycode: i64, flags: CGEventFlags, fn_was_held: bool) -> Option<Key
         return None;
     }
     match (fn_was_held, flags.contains(CGEventFlags::MaskSecondaryFn)) {
-        (false, true) => Some(Key::FnDown {
+        (_, true) => Some(Key::FnDown {
             shift: flags.contains(CGEventFlags::MaskShift),
         }),
         (true, false) => Some(Key::FnUp),
-        _ => None,
+        (false, false) => None,
     }
 }
 
@@ -128,9 +145,7 @@ unsafe extern "C-unwind" fn callback(
     if event_type == CGEventType::TapDisabledByTimeout
         || event_type == CGEventType::TapDisabledByUserInput
     {
-        if let Ok(tap) = inner.tap.lock()
-            && let Some(tap) = tap.as_ref()
-        {
+        if let Tap::Installed(tap) = &*inner.tap() {
             inner.log("[Hotkey] Event tap was disabled by macOS — re-enabling");
             CGEvent::tap_enable(&tap.port.0, true);
         }
@@ -175,7 +190,7 @@ unsafe extern "C-unwind" fn callback(
 fn sleep_unless_cancelled(inner: &Inner, duration: Duration) {
     let step = Duration::from_millis(500);
     let mut remaining = duration;
-    while !remaining.is_zero() && !inner.cancelled.load(Ordering::Acquire) {
+    while !remaining.is_zero() && !inner.is_stopped() {
         let nap = remaining.min(step);
         std::thread::sleep(nap);
         remaining -= nap;
@@ -203,7 +218,7 @@ fn create_tap(inner: &Arc<Inner>) -> Option<CFRetained<CFMachPort>> {
 fn create_tap_until_cancelled(inner: &Arc<Inner>) -> Option<CFRetained<CFMachPort>> {
     loop {
         for attempt in 1..=MAX_TAP_RETRIES {
-            if inner.cancelled.load(Ordering::Acquire) {
+            if inner.is_stopped() {
                 inner.log("[Hotkey] Cancelled, aborting tap creation");
                 return None;
             }
@@ -222,16 +237,13 @@ fn create_tap_until_cancelled(inner: &Arc<Inner>) -> Option<CFRetained<CFMachPor
     }
 }
 
-/// Publishes the tap for `stop`, unless `stop` already ran: it sets `cancelled` before it takes the
-/// tap, so checking under the same lock leaves no gap between the two.
+/// Publishes the tap for `stop`, unless `stop` already ran.
 fn install(inner: &Inner, tap: &CFRetained<CFMachPort>, run_loop: &CFRetained<CFRunLoop>) -> bool {
-    let Ok(mut slot) = inner.tap.lock() else {
-        return false;
-    };
-    if inner.cancelled.load(Ordering::Acquire) {
+    let mut state = inner.tap();
+    if matches!(*state, Tap::Stopped) {
         return false;
     }
-    *slot = Some(Installed {
+    *state = Tap::Installed(Installed {
         port: TapPort(tap.clone()),
         run_loop: TapRunLoop(run_loop.clone()),
     });
@@ -269,8 +281,7 @@ fn run_tap_loop(inner: Arc<Inner>) {
 
     let watched = Arc::clone(&inner);
     let watchdog = RcBlock::new(move |_timer: *mut CFRunLoopTimer| {
-        let Ok(tap) = watched.tap.lock() else { return };
-        if let Some(tap) = tap.as_ref()
+        if let Tap::Installed(tap) = &*watched.tap()
             && tap.port.0.is_valid()
             && !CGEvent::tap_is_enabled(&tap.port.0)
         {
@@ -295,7 +306,7 @@ fn run_tap_loop(inner: Arc<Inner>) {
     // SAFETY: framework constant.
     let default_mode = unsafe { kCFRunLoopDefaultMode };
     // A `stop` between `install` and here finds no running loop to stop, hence the slices.
-    while !inner.cancelled.load(Ordering::Acquire) {
+    while !inner.is_stopped() {
         if CFRunLoop::run_in_mode(default_mode, RUN_SLICE, false) == CFRunLoopRunResult::Finished {
             break;
         }
@@ -310,8 +321,7 @@ impl Hotkey {
     pub fn start(on_key: impl Fn(Key) + Send + Sync + 'static) -> Self {
         let inner = Arc::new(Inner {
             fn_held: AtomicBool::new(false),
-            tap: Mutex::new(None),
-            cancelled: AtomicBool::new(false),
+            tap: Mutex::new(Tap::Awaited),
             event_count: AtomicUsize::new(0),
             log: spawn_logger(),
             on_key: Box::new(on_key),
@@ -330,9 +340,8 @@ impl Hotkey {
     }
 
     pub fn stop(&self) {
-        self.inner.cancelled.store(true, Ordering::Release);
-        let installed = self.inner.tap.lock().ok().and_then(|mut slot| slot.take());
-        if let Some(installed) = installed {
+        let before = std::mem::replace(&mut *self.inner.tap(), Tap::Stopped);
+        if let Tap::Installed(installed) = before {
             CGEvent::tap_enable(&installed.port.0, false);
             installed.port.0.invalidate();
             installed.run_loop.0.stop();
@@ -350,13 +359,16 @@ mod tests {
     const COMMAND: i64 = 55;
 
     #[test]
-    fn fn_is_reported_on_its_edges_only() {
+    fn a_press_after_a_lost_release_counts_as_a_press() {
         let fn_flag = CGEventFlags::MaskSecondaryFn;
         assert_eq!(
             key_event(FN_KEYCODE, fn_flag, false),
             Some(Key::FnDown { shift: false })
         );
-        assert_eq!(key_event(FN_KEYCODE, fn_flag, true), None);
+        assert_eq!(
+            key_event(FN_KEYCODE, fn_flag, true),
+            Some(Key::FnDown { shift: false })
+        );
         assert_eq!(
             key_event(FN_KEYCODE, CGEventFlags::empty(), true),
             Some(Key::FnUp)

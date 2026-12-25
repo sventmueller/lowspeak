@@ -5,7 +5,7 @@
 //! bar app is in the background; the dot on the status item and the badge in the menu point to it until the user
 //! turns to it.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::OnceCell;
 
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool};
@@ -33,7 +33,6 @@ struct Updater {
 
 thread_local! {
     static UPDATER: OnceCell<Option<Updater>> = const { OnceCell::new() };
-    static WAITING: Cell<bool> = const { Cell::new(false) };
 }
 
 define_class!(
@@ -82,9 +81,7 @@ impl Reminder {
 }
 
 fn set_waiting(waiting: bool) {
-    if WAITING.replace(waiting) != waiting {
-        super::dispatch(move |app| app.ui.show_update(waiting));
-    }
+    super::dispatch(move |app| app.ui.show_update(waiting));
 }
 
 /// Loads Sparkle from the app's Frameworks folder and starts the updater, which runs the checks the user allowed.
@@ -136,8 +133,8 @@ fn updater() -> Option<Retained<AnyObject>> {
     controller().map(|controller| unsafe { msg_send![&*controller, updater] })
 }
 
-/// What the menu shows about updates, or `None` without Sparkle.
-pub fn menu() -> Option<UpdateMenu> {
+/// What the menu shows about updates, or `None` without Sparkle; `waiting` is the update the status item points to.
+pub fn menu(waiting: bool) -> Option<UpdateMenu> {
     let updater = updater()?;
     // SAFETY: SPUUpdater's BOOL properties, read on the main thread as Sparkle requires.
     unsafe {
@@ -146,7 +143,7 @@ pub fn menu() -> Option<UpdateMenu> {
             checks_automatically: msg_send![&*updater, automaticallyChecksForUpdates],
             installs_automatically: msg_send![&*updater, automaticallyDownloadsUpdates],
             can_install_automatically: msg_send![&*updater, allowsAutomaticUpdates],
-            waiting: WAITING.get(),
+            waiting,
         })
     }
 }

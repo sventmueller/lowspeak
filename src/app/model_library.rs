@@ -1,87 +1,103 @@
 //! The local models on this Mac, with the download and the deletion that may be running.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::models::LocalModel;
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Presence {
+    Installed,
+    /// The fraction downloaded.
+    Downloading(f64),
+    /// Counts as gone, so nothing selects or loads it meanwhile.
+    Deleting,
+}
+
+/// A model that is neither installed nor in progress has no entry. One download and one deletion run at a time.
 pub struct ModelLibrary {
-    /// Without a model whose files are being deleted, so nothing selects or loads it meanwhile.
-    installed: HashSet<LocalModel>,
-    /// The model and the fraction downloaded.
-    download: Option<(LocalModel, f64)>,
-    deleting: Option<LocalModel>,
+    models: HashMap<LocalModel, Presence>,
 }
 
 impl ModelLibrary {
     pub fn new(installed: HashSet<LocalModel>) -> Self {
-        Self {
-            installed,
-            download: None,
-            deleting: None,
-        }
+        let mut library = Self {
+            models: HashMap::new(),
+        };
+        library.set_installed(installed);
+        library
     }
 
-    pub fn installed(&self) -> &HashSet<LocalModel> {
-        &self.installed
+    pub fn installed(&self) -> HashSet<LocalModel> {
+        LocalModel::ALL
+            .into_iter()
+            .filter(|&model| self.is_installed(model))
+            .collect()
     }
 
     pub fn is_installed(&self, model: LocalModel) -> bool {
-        self.installed.contains(&model)
+        self.models.get(&model) == Some(&Presence::Installed)
     }
 
+    /// The model and the fraction downloaded.
     pub fn download(&self) -> Option<(LocalModel, f64)> {
-        self.download
+        self.models
+            .iter()
+            .find_map(|(&model, presence)| match presence {
+                Presence::Downloading(progress) => Some((model, *progress)),
+                Presence::Installed | Presence::Deleting => None,
+            })
     }
 
     pub fn deleting(&self) -> Option<LocalModel> {
-        self.deleting
+        self.models
+            .iter()
+            .find_map(|(&model, presence)| (*presence == Presence::Deleting).then_some(model))
     }
 
     pub fn start_download(&mut self, model: LocalModel) -> bool {
-        if self.download.is_some() || self.is_installed(model) || self.deleting == Some(model) {
+        if self.download().is_some() || self.models.contains_key(&model) {
             return false;
         }
-        self.download = Some((model, 0.0));
+        self.models.insert(model, Presence::Downloading(0.0));
         true
     }
 
     pub fn download_progressed(&mut self, progress: f64) {
-        if let Some((_, reported)) = &mut self.download {
-            *reported = progress;
+        for presence in self.models.values_mut() {
+            if let Presence::Downloading(reported) = presence {
+                *reported = progress;
+            }
         }
     }
 
     /// `installed` is what the disk holds now.
     pub fn download_finished(&mut self, installed: HashSet<LocalModel>) {
-        self.download = None;
+        self.models
+            .retain(|_, presence| !matches!(presence, Presence::Downloading(_)));
         self.set_installed(installed);
     }
 
     pub fn start_deletion(&mut self, model: LocalModel) -> bool {
-        if self.deleting.is_some()
-            || self
-                .download
-                .is_some_and(|(downloading, _)| downloading == model)
-            || !self.is_installed(model)
-        {
+        if self.deleting().is_some() || !self.is_installed(model) {
             return false;
         }
-        self.deleting = Some(model);
-        self.installed.remove(&model);
+        self.models.insert(model, Presence::Deleting);
         true
     }
 
     /// `installed` is what the disk holds now.
     pub fn deletion_finished(&mut self, installed: HashSet<LocalModel>) {
-        self.deleting = None;
+        self.models
+            .retain(|_, presence| *presence != Presence::Deleting);
         self.set_installed(installed);
     }
 
-    fn set_installed(&mut self, mut installed: HashSet<LocalModel>) {
-        if let Some(deleting) = self.deleting {
-            installed.remove(&deleting);
+    fn set_installed(&mut self, installed: HashSet<LocalModel>) {
+        self.models
+            .retain(|_, presence| *presence != Presence::Installed);
+        for model in installed {
+            self.models.entry(model).or_insert(Presence::Installed);
         }
-        self.installed = installed;
     }
 }
 

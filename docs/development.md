@@ -53,6 +53,7 @@ Native macOS menu bar app for speech-to-text, written in Rust. Hold fn (Globe) t
 - Every menu choice is an `Action` that carries its data and goes through one exhaustive match; the menu is rebuilt in `menuNeedsUpdate:` from a `Snapshot`
 - Opening a microphone takes up to two seconds with Bluetooth headsets, so the recorder runs on its own thread (`app/capture.rs`). The microphone list and the login item state are cached and refreshed on a background thread at launch and when the menu opens; a change rebuilds the open menu
 - Download and delete threads catch panics and report them as failures, so the running operation always ends. A model being deleted can neither be chosen, loaded, downloaded nor used as fallback
+- `dictation::Dictation` (for host apps) is called from any thread. `Phase` says how far the recording is; a stop or cancel while the microphone opens waits in `OnceOpen`. A recording stays `Closing` until the recorder has its stop, so the next start cannot overtake it. Events go through one outbox that one thread at a time empties outside the lock, which keeps their order and lets the host call back from an event
 - `LocalTranscriber` owns the loaded model on one thread and handles preload/transcribe/unload in order. CoreML objects are not `Send`, which is why they stay on that thread. A panic in a command drops the loaded model and becomes an error; the thread keeps serving. `ModelLoader` is the seam its tests use
 - Each transcription runs on its own thread (`service::run`), then dispatches the result back for pasting. A panic there becomes an `Engine` error, so the queue below never stalls.
 - fn starts the next dictation while earlier ones are still transcribing. `policy::Dictations` hands the results over in recording order; pasting waits until no recording runs (no ⌘V while fn or Shift is held) and until the previous paste has restored the clipboard.
@@ -86,12 +87,13 @@ fn UP   → event tap thread → dispatch → App::fn_up → FnGesture (held: st
 - Tap creation retries (10 × 2 s, then 10 s pause) — Accessibility may be granted after launch
 - Re-enabled on `TapDisabledByTimeout`/`ByUserInput` and by a 30 s watchdog timer
 - The callback's `user_info` is the `Arc<Inner>`; the tap thread keeps it alive
-- The callback never writes files: an active tap delays every modifier event of the session, so its log lines go to a logger thread. The fn/Shift edge detection is a pure function (`key_event`)
+- The callback never writes files: an active tap delays every modifier event of the session, so its log lines go to a logger thread. What an event means is a pure function (`key_event`). A press of fn that is already down counts as a press, since its release got lost while the tap was disabled; whether it starts or stops anything is up to the gesture alone
 
 ### fn gestures (`app/gesture.rs`)
 - Hold fn to dictate. A press shorter than 300 ms followed by a second press within 400 ms locks the recording (hands-free, square icon); the next press stops it
 - Shift+fn in either order (Shift held at fn down, or Shift pressed while fn is held) also locks it; once locked, Shift alone stops it as well. With "Press 🌐 key to: Emoji & Symbols" every short fn tap opens the viewer, so Shift is the stop for users who keep that setting
 - A single tap stops once the 400 ms window has passed, so taps still end as "too short"
+- `Recording` starts and ends the recording together with its gesture, so the two cannot disagree and fn always stops a running recording
 - Limits: 120 s while held (guards against a lost fn release), 300 s hands-free
 
 ### fn key gotchas
@@ -109,6 +111,7 @@ fn UP   → event tap thread → dispatch → App::fn_up → FnGesture (held: st
 - Silent-mic check after 5 s (no samples or RMS < 0.001 → notification; AirPods mic claimed elsewhere)
 - Control Center's Mic Mode (Standard / Voice Isolation / Wide Spectrum) is offered for Lowspeak too, and macOS 27 reports the chosen mode as active although capture runs through CoreAudio without voice processing. `audio.log` records RMS, peak and the active/chosen mode per recording
 - The macOS input volume is stored per device and any app may change it (Teams, Zoom, Meet adjust it in calls); at 50 % the Studio Display mic left speech below the VAD minimum
+- `audio/profile.rs` learns an input volume per microphone and checks in the next recording with speech whether the level followed. After two misses the volume stays alone; after 20 more recordings that would need another volume it is tried again, since two misses can also come from a speaker who changed their own loudness
 - Microphone permission is requested at launch via `AVCaptureDevice`
 - AAC: 48 kbit/s, the highest rate the system encoder accepts for 16 kHz mono (64 kbit/s makes writes fail with `!dat`; AVAssetWriter rejects it too). `ExtAudioFile` reserves ~23 KB of `free` space in front of the audio; `mp4.rs` removes it and shifts the chunk offsets, since upload size matters on slow links
 
